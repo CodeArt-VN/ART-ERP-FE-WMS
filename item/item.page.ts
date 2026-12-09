@@ -2,9 +2,9 @@ import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { WMS_ItemGroupProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import { WMS_ItemGroupProvider } from 'src/app/services/static/services.service';
+import { WMS_ItemService } from '../.services/wms-item.service';
 import { ItemDetailPage } from '../item-detail/item-detail.page';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import { environment } from 'src/environments/environment';
 
@@ -18,7 +18,7 @@ export class ItemPage extends PageBase {
 	itemGroupList = [];
 	linkVendorTemplate = environment.appDomain + 'Uploads/FileTemplate/PROD_ItemsInVendors-Template.xlsx';
 	constructor(
-		public pageProvider: WMS_ItemProvider,
+		public pageProvider: WMS_ItemService,
 		public itemGroupProvider: WMS_ItemGroupProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -30,23 +30,6 @@ export class ItemPage extends PageBase {
 		super();
 		this.pageConfig.isShowSearch = true;
 
-		Object.assign(pageProvider, {
-			importItemInVendor(fileToUpload: File) {
-				const formData: FormData = new FormData();
-				formData.append('fileKey', fileToUpload, fileToUpload.name);
-				return new Promise((resolve, reject) => {
-					this.commonService
-						.connect('UPLOAD', ApiSetting.apiDomain('WMS/Item/ImportItemInVendor/'), formData)
-						.toPromise()
-						.then((data) => {
-							resolve(data);
-						})
-						.catch((err) => {
-							reject(err);
-						});
-				});
-			},
-		});
 	}
 
 	preLoadData(event) {
@@ -193,11 +176,10 @@ export class ItemPage extends PageBase {
 				this.env
 					.showLoading(
 						'Please wait for a few moments',
-						this.pageProvider.commonService
-							.connect('POST', 'WMS/Item/DuplicateItem/', {
+						this.pageProvider
+							.duplicateItem({
 								Ids: this.selectedItems.map((e) => e.Id),
 							})
-							.toPromise()
 					)
 					.then((_) => {
 						this.env.showMessage('Saving completed!', 'success');

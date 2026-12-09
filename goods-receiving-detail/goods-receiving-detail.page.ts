@@ -7,7 +7,6 @@ import {
 	BRA_BranchProvider,
 	CRM_ContactProvider,
 	WMS_ItemProvider,
-	WMS_ReceiptProvider,
 	WMS_ReceiptDetailProvider,
 	WMS_ReceiptPalletizationProvider,
 	WMS_LocationProvider,
@@ -16,8 +15,8 @@ import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms'
 import { CommonService } from 'src/app/services/core/common.service';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
+import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 
 @Component({
 	selector: 'app-goods-receiving-detail',
@@ -40,7 +39,7 @@ export class GoodReceivingDetailPage extends PageBase {
 	carrier;
 
 	constructor(
-		public pageProvider: WMS_ReceiptProvider,
+		public pageProvider: WMS_ReceiptService,
 		public receiptDetailProvider: WMS_ReceiptDetailProvider,
 		public contactProvider: CRM_ContactProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -86,26 +85,6 @@ export class GoodReceivingDetailPage extends PageBase {
 			Lines: this.formBuilder.array([]),
 		});
 
-		if (!pageProvider['importDetail']) {
-			Object.assign(pageProvider, {
-				importDetail(fileToUpload: File, id) {
-					const formData: FormData = new FormData();
-					formData.append('fileKey', fileToUpload, fileToUpload.name);
-					return new Promise((resolve, reject) => {
-						this.commonService
-							.connect('UPLOAD', ApiSetting.apiDomain('WMS/Receipt/ImportReceiptDetailFile/' + id), formData)
-							.toPromise()
-							.then((data) => {
-								resolve(data);
-							})
-							.catch((err) => {
-								this.checkError(err);
-								reject(err);
-							});
-					});
-				},
-			});
-		}
 	}
 
 	preLoadData(event) {
@@ -446,7 +425,7 @@ export class GoodReceivingDetailPage extends PageBase {
 			message: 'Xin vui lòng chờ xử lý dữ liệu trong giây lát...',
 		});
 		await loading.present().then(() => {
-			return this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain('WMS/Receipt/Palletize'), { Id: this.id }).subscribe((resp) => {
+			return this.pageProvider.palletize(this.id).then((resp) => {
 				this.item = resp;
 				this.env.publishEvent({ Code: this.pageConfig.pageName });
 				if (loading) loading.dismiss();
@@ -456,15 +435,11 @@ export class GoodReceivingDetailPage extends PageBase {
 	}
 
 	unpalletize() {
-		return this.pageProvider.commonService
-			.connect('POST', ApiSetting.apiDomain('WMS/Receipt/Unpalletize'), {
-				Id: this.id,
-			})
-			.subscribe((resp) => {
-				this.item = resp;
-				this.env.publishEvent({ Code: this.pageConfig.pageName });
-				this.loadedData();
-			});
+		return this.pageProvider.unpalletize({ Id: this.id }).then((resp) => {
+			this.item = resp;
+			this.env.publishEvent({ Code: this.pageConfig.pageName });
+			this.loadedData();
+		});
 	}
 
 	count = 0;

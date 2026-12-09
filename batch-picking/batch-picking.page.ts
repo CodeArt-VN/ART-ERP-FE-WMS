@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SALE_OrderProvider, SHIP_ShipmentProvider, WMS_OutboundOrderProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
+import { WMS_OutboundOrderService } from '../.services/wms-outbound-order.service';
+import { SHIP_ShipmentService } from '../../SHIP/.services/shipment.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 
@@ -20,8 +21,8 @@ export class BatchPickingPage extends PageBase {
 	isHighLightItem = false;
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
-		public outboundProvider: WMS_OutboundOrderProvider,
+		public pageProvider: SHIP_ShipmentService,
+		public outboundProvider: WMS_OutboundOrderService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public alertCtrl: AlertController,
@@ -39,15 +40,12 @@ export class BatchPickingPage extends PageBase {
 		this.query.IDStatus = '[301]';
 	}
 
-
 	showHighlightItem(e:any){
 		this.isHighLightItem = e.target.checked;;
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
+		this.pageProvider.enableShipmentListRead();
 		super.loadData(event);
 	}
 
@@ -77,13 +75,6 @@ export class BatchPickingPage extends PageBase {
 			CreateOutbound: true,
 		};
 
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/PickingList2');
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -92,9 +83,8 @@ export class BatchPickingPage extends PageBase {
 			.then((loading) => {
 				loading.present();
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), docQuery)
-					.toPromise()
+				this.pageProvider
+					.pickingList2(docQuery)
 					.then((resp: any) => {
 						this.sheets = resp;
 						this.warehouses = [];
@@ -418,7 +408,7 @@ export class BatchPickingPage extends PageBase {
 		};
 
 		this.env
-			.showLoading('Please wait for a few moments', this.outboundProvider.commonService.connect('POST', 'WMS/OutboundOrder/CreateOutboundFromShipments/', obj).toPromise())
+			.showLoading('Please wait for a few moments', this.outboundProvider.createOutboundFromShipments(obj))
 			.then((result: any) => {
 				if (result) {
 					this.env.showMessage('Saved', 'success');
@@ -444,15 +434,6 @@ export class BatchPickingPage extends PageBase {
 			Id: JSON.stringify(selected),
 		};
 
-		let apiPath = {
-			getExport: {
-				method: 'GET',
-				url: function () {
-					return ApiSetting.apiDomain('SHIP/Shipment/ExportPickingListByShipments/');
-				},
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -461,8 +442,8 @@ export class BatchPickingPage extends PageBase {
 			.then((loading) => {
 				loading.present();
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.export(apiPath, docQuery)
+				this.pageProvider
+					.exportPickingListByShipments(docQuery)
 					.then((response: any) => {
 						this.submitAttempt = false;
 						if (loading) loading.dismiss();

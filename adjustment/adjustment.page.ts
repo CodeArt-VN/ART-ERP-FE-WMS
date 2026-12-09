@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, WMS_AdjustmentProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { WMS_AdjustmentService } from '../.services/wms-adjustment.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
@@ -16,7 +17,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 export class AdjustmentPage extends PageBase {
 	statusList = [];
 	constructor(
-		public pageProvider: WMS_AdjustmentProvider,
+		public pageProvider: WMS_AdjustmentService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public sysConfigService: SYS_ConfigService,
@@ -96,9 +97,8 @@ export class AdjustmentPage extends PageBase {
 				value: { value: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/adjustment/Approve', obj)
-					.toPromise()
+				this.pageProvider
+					.approveAdjustment(obj)
 					.then((_) => {
 						this.refresh();
 					})
@@ -122,9 +122,8 @@ export class AdjustmentPage extends PageBase {
 				value: { value: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/adjustment/Disapprove', obj)
-					.toPromise()
+				this.pageProvider
+					.disapproveAdjustment(obj)
 					.then((_) => {
 						this.refresh();
 					})

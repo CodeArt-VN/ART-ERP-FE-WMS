@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SHIP_VehicleProvider, WMS_ItemProvider, WMS_PackingDetailProvider, WMS_PackingProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SHIP_VehicleProvider, WMS_ItemProvider, WMS_PackingDetailProvider } from 'src/app/services/static/services.service';
+import { WMS_PackingService } from '../.services/wms-packing.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, RequiredValidator, Validators } from '@angular/forms';
 import { Schema } from 'src/app/interfaces/options-interface';
@@ -36,7 +37,7 @@ export class PackingOrderDetailPage extends PageBase {
 
 	// #region Init
 	constructor(
-		public pageProvider: WMS_PackingProvider,
+		public pageProvider: WMS_PackingService,
 		public packingDetailservice: WMS_PackingDetailProvider,
 		public vehicleService: SHIP_VehicleProvider,
 		public itemService: WMS_ItemProvider,
@@ -162,7 +163,7 @@ export class PackingOrderDetailPage extends PageBase {
 		this.query.Id = this.formGroup.get('Id').value;
 		this.env.showPrompt('Are you sure you want to close all packing items?', null, 'Packaging the goods').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Packing/ClosePacking/', this.query).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.closePacking(this.query))
 				.then(async (result: any) => {
 					this.refresh();
 				})
@@ -183,9 +184,8 @@ export class PackingOrderDetailPage extends PageBase {
 			];
 			if (this.submitAttempt == false) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Packing/UpdateQuantityOnHand/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantityOnHand(obj)
 					.then((result: any) => {
 						if (result) {
 							this.env.showMessage('Saved', 'success');
@@ -240,9 +240,8 @@ export class PackingOrderDetailPage extends PageBase {
 
 			if (!this.submitAttempt && obj.length > 0) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Packing/UpdateQuantityOnHand/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantityOnHand(obj)
 					.then(() => {
 						this.env.showMessage('Saved', 'success');
 						this.item._IsPackedAll = !this.item._IsPackedAll;
@@ -293,9 +292,8 @@ export class PackingOrderDetailPage extends PageBase {
 			}
 			if (this.submitAttempt == false) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Packing/UpdateQuantityOnHand/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantityOnHand(obj)
 					.then((result: any) => {
 						if (result && result.length > 0) {
 							let groups = <FormArray>this.formGroup.controls.PackingDetails;
@@ -365,7 +363,7 @@ export class PackingOrderDetailPage extends PageBase {
 			isForceCreate: isForceCreate,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.connect('GET', 'WMS/Packing/CreateShippingFromPacking', packingQuery).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.createShippingFromPacking(packingQuery))
 			.then((rs) => {
 				this.formGroup.get('Status').setValue('ShippingAllocated');
 				this.formGroup.get('Status').markAsPristine();

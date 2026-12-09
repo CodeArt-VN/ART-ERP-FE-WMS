@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, WMS_LocationProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { WMS_LocationService } from '../.services/wms-location.service';
 import { Location } from '@angular/common';
 import { NavigationExtras } from '@angular/router';
-import { CommonService } from 'src/app/services/core/common.service';
 
 @Component({
 	selector: 'app-location',
@@ -16,10 +16,9 @@ import { CommonService } from 'src/app/services/core/common.service';
 export class LocationPage extends PageBase {
 	_items: any;
 	constructor(
-		public pageProvider: WMS_LocationProvider,
+		public pageProvider: WMS_LocationService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
-		public commonService: CommonService,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
 		public loadingController: LoadingController,
@@ -58,7 +57,7 @@ export class LocationPage extends PageBase {
 				RouteSequence: i.RouteSequence,
 			}));
 			this.env
-				.showLoading('Please wait for a few moments', this.commonService.connect('PUT', 'WMS/Location/UpdateRouteSequence', putItems).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.updateRouteSequence(putItems))
 				.then((result: any) => {
 					this.env.showMessage('Saved', 'success');
 				});

@@ -9,7 +9,6 @@ import {
 	SYS_SchemaProvider,
 	SYS_SyncJobProvider,
 	WMS_AdjustmentDetailProvider,
-	WMS_AdjustmentProvider,
 	WMS_CycleCountProvider,
 	WMS_ItemProvider,
 	WMS_LotLPNLocationProvider,
@@ -23,6 +22,7 @@ import { Subject, catchError, concat, distinctUntilChanged, map, of, switchMap, 
 import { lib } from 'src/app/services/static/global-functions';
 import { WMS_Adjustment } from 'src/app/models/model-list-interface';
 import { TransactionModalPage } from '../transaction-modal/transaction-modal.page';
+import { WMS_AdjustmentService } from '../.services/wms-adjustment.service';
 
 @Component({
 	selector: 'app-adjustment-detail',
@@ -35,7 +35,7 @@ export class AdjustmentDetailPage extends PageBase {
 	reasonDataSource: any;
 	branchList;
 	constructor(
-		public pageProvider: WMS_AdjustmentProvider,
+		public pageProvider: WMS_AdjustmentService,
 		public adjustmentDetailService: WMS_AdjustmentDetailProvider,
 		public lotLPNLocationlService: WMS_LotLPNLocationProvider,
 		public contactService: CRM_ContactProvider,
@@ -368,9 +368,8 @@ export class AdjustmentDetailPage extends PageBase {
 			];
 			if (this.submitAttempt == false) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Adjustment/ChangeStatusDetail/', obj)
-					.toPromise()
+				this.pageProvider
+					.changeStatusDetail(obj)
 					.then((result: any) => {
 						if (result) {
 							this.env.showMessage('Saved', 'success');

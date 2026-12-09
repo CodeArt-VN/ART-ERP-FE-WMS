@@ -14,8 +14,8 @@ import {
 	CRM_ContactProvider,
 	WMS_ItemGroupProvider,
 	WMS_ItemProvider,
-	WMS_TransactionProvider,
 } from 'src/app/services/static/services.service';
+import { WmsTransactionService } from '../.services/wms-transaction.service';
 
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
@@ -36,7 +36,7 @@ export class WarehouseInputOutputInventoryPage extends PageBase {
 	itemGroupById = new Map<number, any>();
 	isAllRowOpened = true;
 	constructor(
-		public pageProvider: WMS_TransactionProvider,
+		public pageProvider: WmsTransactionService,
 		public env: EnvService,
 		public route: ActivatedRoute,
 		public itemGroupProvider: WMS_ItemGroupProvider,
@@ -121,7 +121,7 @@ export class WarehouseInputOutputInventoryPage extends PageBase {
 	async export() {
 		let query = this.formGroup.getRawValue();
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Transaction/ExportInputOutputInventory/', query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.exportInputOutputInventory(query))
 			.then((response: any) => {
 				this.downloadURLContent(response);
 			})
@@ -255,7 +255,7 @@ export class WarehouseInputOutputInventoryPage extends PageBase {
 		query.Take = 200;
 		query.Skip = this.nxtRows.length;
 		this.pageConfig.isSubActive = true;
-		const request = this.pageProvider.commonService.connect('GET', 'WMS/Transaction/InputOutputInventory/', query).toPromise();
+		const request = this.pageProvider.inputOutputInventory(query);
 		const pending = paging ? request : this.env.showLoading('Please wait for a few moments', request);
 
 		pending

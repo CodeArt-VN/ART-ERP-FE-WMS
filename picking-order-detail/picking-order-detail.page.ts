@@ -8,8 +8,8 @@ import {
 	WMS_ItemProvider,
 	WMS_OutboundOrderDetailProvider,
 	WMS_PickingDetailProvider,
-	WMS_PickingProvider,
 } from 'src/app/services/static/services.service';
+import { WMS_PickingService } from '../.services/wms-picking.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -40,7 +40,7 @@ export class PickingOrderDetailPage extends PageBase {
 
 	//#region  Init
 	constructor(
-		public pageProvider: WMS_PickingProvider,
+		public pageProvider: WMS_PickingService,
 		public pickingOrderDetailService: WMS_PickingDetailProvider,
 		public outboundOrderDetailService: WMS_OutboundOrderDetailProvider,
 		public itemService: WMS_ItemProvider,
@@ -117,9 +117,8 @@ export class PickingOrderDetailPage extends PageBase {
 			IDOutboundOrder: this.item.IDOutboundOrder,
 			IDParent_ne_Null: true,
 		};
-		this.outboundOrderDetailService.commonService
-			.connect('GET', 'WMS/Picking/GetPickingDetailsGroupByItem/', queryOutbound)
-			.toPromise()
+		this.pageProvider
+			.getPickingDetailsGroupByItem(queryOutbound)
 			.then((listOutboundDetail: any) => {
 				if (listOutboundDetail != null && listOutboundDetail.length > 0) {
 					const pickingOrdertDetailsArray = this.formGroup.get('PickingOrderDetails') as FormArray;
@@ -217,7 +216,7 @@ export class PickingOrderDetailPage extends PageBase {
 		this.query.Id = this.item.Id;
 		this.env.showPrompt('Are you sure you want to close all picking items?', null, 'Closing pickup goods').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Picking/ClosePicking/', this.query).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.closePicking(this.query))
 				.then(async (result: any) => {
 					this.refresh();
 				})
@@ -230,7 +229,7 @@ export class PickingOrderDetailPage extends PageBase {
 	allocatePicking() {
 		this.query.Id = this.formGroup.get('Id').value;
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Picking/AllocatePicking/', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.allocatePicking(this.query))
 			.then((result: any) => {
 				this.refresh();
 			})
@@ -273,9 +272,8 @@ export class PickingOrderDetailPage extends PageBase {
 
 			if (!this.submitAttempt && obj.length > 0) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Picking/UpdateQuantity/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantity(obj)
 					.then(() => {
 						this.env.showMessage('Saved', 'success');
 						this.item._IsPickedAll = !this.item._IsPickedAll;
@@ -501,9 +499,8 @@ export class PickingOrderDetailPage extends PageBase {
 	}
 
 	updatePickingDetail(data) {
-		this.pageProvider.commonService
-			.connect('POST', 'WMS/Picking/UpdatePickingDetail/', data)
-			.toPromise()
+		this.pageProvider
+			.updatePickingDetail(data)
 			.then((result: any) => {
 				if (result) {
 					let listId = data.filter((f) => f.Id).map((e) => e.Id);
@@ -600,7 +597,7 @@ export class PickingOrderDetailPage extends PageBase {
 		if (itemToDelete.Id) {
 			this.env.showPrompt('Are you sure you want to delete?', null, 'Delete 1 row').then((_) => {
 				this.env
-					.showLoading('Please wait for a few moments', this.commonService.connect('GET', 'WMS/Picking/DeleteDetails', { Id: itemToDelete.Id }).toPromise())
+					.showLoading('Please wait for a few moments', this.pageProvider.deleteDetails({ Id: itemToDelete.Id }))
 					.then((_) => {
 						groups.removeAt(j);
 					});
@@ -622,7 +619,7 @@ export class PickingOrderDetailPage extends PageBase {
 					this.env
 						.showLoading(
 							'Please wait for a few moments',
-							this.commonService.connect('GET', 'WMS/Picking/DeleteDetails', { Id: itemsToDelete.map((d) => d.Id) }).toPromise()
+							this.pageProvider.deleteDetails({ Id: itemsToDelete.map((d) => d.Id) })
 						)
 						.then((_) => {
 							this.removeSelectedItems();
@@ -661,9 +658,8 @@ export class PickingOrderDetailPage extends PageBase {
 					this.env
 						.showPrompt('Number of goods does not meet the demand,do you want to finish?')
 						.then((_) => {
-							this.pageProvider.commonService
-								.connect('PUT', 'WMS/Picking/UpdateQuantityOnHand/', obj)
-								.toPromise()
+							this.pageProvider
+								.updateQuantityOnHand(obj)
 								.then((result: any) => {
 									if (result) {
 										this.env.showMessage('Saved', 'success');
@@ -683,9 +679,8 @@ export class PickingOrderDetailPage extends PageBase {
 							this.submitAttempt = false;
 						});
 				} else {
-					this.pageProvider.commonService
-						.connect('PUT', 'WMS/Picking/UpdateQuantityOnHand/', obj)
-						.toPromise()
+					this.pageProvider
+						.updateQuantityOnHand(obj)
 						.then((result: any) => {
 							if (result) {
 								this.env.showMessage('Saved', 'success');

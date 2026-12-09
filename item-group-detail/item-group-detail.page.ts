@@ -4,7 +4,8 @@ import { AlertController, LoadingController, NavController, PopoverController } 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { WMS_ItemGroupProvider, FINANCE_GeneralLedgerProvider, WMS_ItemGroupAccountInBranchProvider } from 'src/app/services/static/services.service';
+import { WMS_ItemGroupAccountInBranchProvider } from 'src/app/services/static/services.service';
+import { WMS_ItemGroupService } from '../.services/wms-item-group.service';
 import { lib } from 'src/app/services/static/global-functions';
 
 @Component({
@@ -22,9 +23,8 @@ export class ItemGroupDetailPage extends PageBase {
 	accountsLoading = false;
 
 	constructor(
-		public pageProvider: WMS_ItemGroupProvider,
+		public pageProvider: WMS_ItemGroupService,
 		public itemGroupAccountInBranchProvider: WMS_ItemGroupAccountInBranchProvider,
-		public chartOfAccountProvider: FINANCE_GeneralLedgerProvider,
 		public popoverCtrl: PopoverController,
 		public env: EnvService,
 		public route: ActivatedRoute,
@@ -57,14 +57,12 @@ export class ItemGroupDetailPage extends PageBase {
 	preLoadData(event?) {
 		Promise.all([
 			this.pageProvider.read({ Take: 5000, AllChildren: true, AllParent: true }),
-			this.chartOfAccountProvider.commonService
-				.connect('GET', 'FINANCE/GeneralLedger/', {
-					Keyword: '',
-					Take: 5000,
-					AllChildren: true,
-					AllParent: true,
-				})
-				.toPromise(),
+			this.pageProvider.listGeneralLedger({
+				Keyword: '',
+				Take: 5000,
+				AllChildren: true,
+				AllParent: true,
+			}),
 		]).then((values: any) => {
 			this.branchList = this.env.branchList || [];
 			if (values[0]?.data) {
@@ -181,12 +179,11 @@ export class ItemGroupDetailPage extends PageBase {
 		return this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService
-					.connect('GET', 'WMS/ItemGroupAccountInBranch/', {
+				this.pageProvider
+					.listItemGroupAccountInBranch({
 						IDItemGroup: this.id,
 						Take: 5000,
 					})
-					.toPromise()
 					.then((data: any) => {
 						const rows: any[] = Array.isArray(data) ? data : data?.data || [];
 						const byBranch = new Map<any, any>(rows.map((r) => [r.IDBranch, r]));

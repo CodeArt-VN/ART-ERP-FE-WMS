@@ -3,12 +3,11 @@ import { NavController, ModalController, LoadingController, AlertController } fr
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, WMS_ItemProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
-
 @Component({
 	selector: 'app-receipt-mobile-detail',
 	templateUrl: './receipt-mobile-detail.page.html',
@@ -24,7 +23,7 @@ export class ReceiptMobileDetailPage extends PageBase {
 	branchList = [];
 	listNoLock =['New','Confirmed','Scheduled','Delivering'];
 	constructor(
-		public pageProvider: WMS_ReceiptProvider,
+		public pageProvider: WMS_ReceiptService,
 
 		public contactProvider: CRM_ContactProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -296,11 +295,9 @@ export class ReceiptMobileDetailPage extends PageBase {
 									this.submitAttempt = true;
 								}
 
-								await this.pageProvider.commonService
-									.connect('POST', ApiSetting.apiDomain('WMS/Receipt/PalletizeAndReceiveReceipt/'), {
-										Ids: [receiptId],
-									})
-									.toPromise();
+								await this.pageProvider.palletizeAndReceiveReceipt({
+									Ids: [receiptId],
+								});
 
 								this.env.publishEvent({ Code: this.pageConfig.pageName });
 								this.env.publishEvent({ Code: 'purchase-order' });

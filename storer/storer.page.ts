@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactService } from '../../CRM/.services/contact.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-storer',
@@ -16,7 +16,7 @@ export class StorerPage extends PageBase {
 	branchList = [];
 	statusList = [];
 	constructor(
-		public pageProvider: CRM_ContactProvider,
+		public pageProvider: CRM_ContactService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -132,21 +132,14 @@ export class StorerPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('CRM/Contact/SubmitBusinessPartnerForApproval/');
-								},
-							};
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
 								let postDTO = {
 									Ids: this.selectedItems.map((e) => e.Id),
 								};
-								this.pageProvider.commonService
-									.connect(apiPath.method, apiPath.url(), postDTO)
-									.toPromise()
+								this.pageProvider
+									.submitBusinessPartnerForApproval(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({
@@ -198,22 +191,14 @@ export class StorerPage extends PageBase {
 							cssClass: 'danger-btn',
 							handler: () => {
 								let publishEventCode = this.pageConfig.pageName;
-								let apiPath = {
-									method: 'POST',
-									url: function () {
-										return ApiSetting.apiDomain('CRM/Contact/ApproveBusinessPartners/');
-									},
-								};
-
 								if (this.submitAttempt == false) {
 									this.submitAttempt = true;
 
 									let postDTO = { Ids: [] };
 									postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-									this.pageProvider.commonService
-										.connect(apiPath.method, apiPath.url(), postDTO)
-										.toPromise()
+									this.pageProvider
+										.approveBusinessPartners(postDTO)
 										.then((savedItem: any) => {
 											if (publishEventCode) {
 												this.env.publishEvent({
@@ -266,22 +251,14 @@ export class StorerPage extends PageBase {
 							cssClass: 'danger-btn',
 							handler: () => {
 								let publishEventCode = this.pageConfig.pageName;
-								let apiPath = {
-									method: 'POST',
-									url: function () {
-										return ApiSetting.apiDomain('CRM/Contact/DisapproveBusinessPartners/');
-									},
-								};
-
 								if (this.submitAttempt == false) {
 									this.submitAttempt = true;
 
 									let postDTO = { Ids: [] };
 									postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-									this.pageProvider.commonService
-										.connect(apiPath.method, apiPath.url(), postDTO)
-										.toPromise()
+									this.pageProvider
+										.disapproveBusinessPartners(postDTO)
 										.then((savedItem: any) => {
 											if (publishEventCode) {
 												this.env.publishEvent({

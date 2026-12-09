@@ -8,14 +8,14 @@ import {
 	SYS_SchemaProvider,
 	WMS_AdjustmentProvider,
 	WMS_CycleCountDetailProvider,
-	WMS_CycleCountProvider,
 	WMS_CycleCountTaskProvider,
 	WMS_ItemProvider,
 } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, RequiredValidator, Validators } from '@angular/forms';
 import { Schema } from 'src/app/interfaces/options-interface';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { WMS_CycleCountService } from '../.services/wms-cycle-count.service';
+import { BI_SchemaService } from '../../BI/.services/bi-schema.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from 'src/app/services/core/common.service';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
@@ -39,7 +39,8 @@ export class CycleCountDetailPage extends PageBase {
 	branchList = [];
 	isShowRowTaskStatus: boolean = false;
 	constructor(
-		public pageProvider: WMS_CycleCountProvider,
+		public pageProvider: WMS_CycleCountService,
+		public biSchemaService: BI_SchemaService,
 		public cycleCountDetailService: WMS_CycleCountDetailProvider,
 		public cycleCountTaskService: WMS_CycleCountTaskProvider,
 		public adjustmentService: WMS_AdjustmentProvider,
@@ -284,7 +285,7 @@ export class CycleCountDetailPage extends PageBase {
 			config.CompareBy.push({ Property: 'LotId' });
 		}
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BI/Schema/QueryReportData', config).toPromise())
+			.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config))
 			.then((data: any) => {
 				if (data) {
 					this.tempItemList = data.Data;
@@ -301,7 +302,7 @@ export class CycleCountDetailPage extends PageBase {
 							};
 							this.isModalAddRangesOpen = false;
 							this.env
-								.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'WMS/CycleCount/PostListDetail', obj).toPromise())
+								.showLoading('Please wait for a few moments', this.pageProvider.postListDetail(obj))
 								.then((result: any) => {
 									if (result > 0) {
 										this.refresh();
@@ -338,7 +339,7 @@ export class CycleCountDetailPage extends PageBase {
 		this.query.ToStatus = 'Open';
 		this.query.Id = this.formGroup.get('Id').value;
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/CycleCount/ChangeStatus/', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.changeStatus(this.query))
 			.then((result: any) => {
 				this.refresh();
 				this.env.showMessage('Success', 'success');
@@ -431,7 +432,7 @@ export class CycleCountDetailPage extends PageBase {
 							let groups = <FormArray>this.formGroup.controls.CycleCountDetails;
 							groups.clear();
 							this.env
-								.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BI/Schema/QueryReportData', config).toPromise())
+								.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config))
 								.then((data: any) => {
 									if (data) {
 										let obj: any = {
@@ -441,7 +442,7 @@ export class CycleCountDetailPage extends PageBase {
 										this.env
 											.showLoading(
 												'Please wait for a few moments',
-												this.pageProvider.commonService.connect('POST', 'WMS/CycleCount/PostListDetail', obj).toPromise()
+												this.pageProvider.postListDetail(obj)
 											)
 											.then((result: any) => {
 												this.submitAttempt = false;
@@ -496,9 +497,8 @@ export class CycleCountDetailPage extends PageBase {
 			idsCycleCountDetail: idsCycleCountDetail,
 		};
 		// this.isModalMergeOpen = false;
-		this.pageProvider.commonService
-			.connect('POST', 'WMS/CycleCount/PostAdjustment/', obj)
-			.toPromise()
+		this.pageProvider
+			.postAdjustment(obj)
 			.then((result: any) => {
 				if (result) {
 					let groups = <FormArray>this.formGroup.controls.CycleCountDetails;
@@ -547,7 +547,7 @@ export class CycleCountDetailPage extends PageBase {
 			}))
 		);
 		if (obj.length == 0) return;
-		this.env.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'WMS/CycleCount/PutCustomListDetail', obj).toPromise()).then((rs) => {
+		this.env.showLoading('Please wait for a few moments', this.pageProvider.putCustomListDetail(obj)).then((rs) => {
 			if (rs) {
 				this.isSubmitUpdateButton = true;
 				// this.trackChangeCountedFormGroup.controls.forEach(s=>{
@@ -743,7 +743,7 @@ export class CycleCountDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.commonService.connect('UPLOAD', ApiSetting.apiDomain('WMS/CycleCount/ImportExcel/' + this.formGroup.get('Id').value), formData).toPromise()
+				this.pageProvider.importExcel(this.formGroup.get('Id').value, formData)
 			)
 			.then((resp: any) => {
 				this.submitAttempt = false;
@@ -815,7 +815,7 @@ export class CycleCountDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.commonService.connect('UPLOAD', ApiSetting.apiDomain('WMS/CycleCount/ImportTaskDetail/' + this.formGroup.get('Id').value), formData).toPromise()
+				this.pageProvider.importTaskDetail(this.formGroup.get('Id').value, formData)
 			)
 			.then((resp: any) => {
 				this.submitAttempt = false;
@@ -888,7 +888,7 @@ export class CycleCountDetailPage extends PageBase {
 		this.submitAttempt = true;
 		this.query.IDTask = i.Id;
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/CycleCount/ChangeTaskStatus/', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.changeTaskStatus(this.query))
 			.then((response: boolean) => {
 				if (response) {
 					i.Status = 'Closed';

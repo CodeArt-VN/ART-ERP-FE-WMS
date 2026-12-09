@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider, SHIP_VehicleProvider, SYS_ConfigProvider, WMS_PackingProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, SHIP_VehicleProvider, SYS_ConfigProvider } from 'src/app/services/static/services.service';
+import { WMS_PackingService } from '../.services/wms-packing.service';
+import { WMS_OutboundOrderService } from '../.services/wms-outbound-order.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { NavigationExtras } from '@angular/router';
@@ -18,7 +20,8 @@ export class PackingOrderPage extends PageBase {
 	vehicleList: any = [];
 	selectedVehicles: any = [];
 	constructor(
-		public pageProvider: WMS_PackingProvider,
+		public pageProvider: WMS_PackingService,
+		public outboundOrderService: WMS_OutboundOrderService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public vehicleService: SHIP_VehicleProvider,
@@ -57,7 +60,7 @@ export class PackingOrderPage extends PageBase {
 	printQRCode() {
 		let query = { IDPacking: this.selectedItems.map((d) => d.Id) };
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/OutboundOrder/getStaticPaymentQRCode', query).toPromise())
+			.showLoading('Please wait for a few moments', this.outboundOrderService.getStaticPaymentQRCode(query))
 			.then((resp: any) => {
 				if (resp) {
 					console.log(resp);
@@ -87,7 +90,7 @@ export class PackingOrderPage extends PageBase {
 			isForceCreate: isForceCreate,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Packing/CreateShippingFromPacking', packingQuery).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.createShippingFromPacking(packingQuery))
 			.then((rs) => {
 				this.formGroup.get('Status').setValue('ShippingAllocated');
 				this.formGroup.get('Status').markAsPristine();

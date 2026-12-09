@@ -9,8 +9,9 @@ import {
 	SHIP_VehicleProvider,
 	WMS_ItemProvider,
 	WMS_OutboundOrderDetailProvider,
-	WMS_OutboundOrderProvider,
 } from 'src/app/services/static/services.service';
+import { WMS_OutboundOrderService } from '../.services/wms-outbound-order.service';
+import { WMS_PackingService } from '../.services/wms-packing.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Schema } from 'src/app/interfaces/options-interface';
@@ -43,7 +44,8 @@ export class OutboundOrderDetailPage extends PageBase {
 
 	// #region Init
 	constructor(
-		public pageProvider: WMS_OutboundOrderProvider,
+		public pageProvider: WMS_OutboundOrderService,
+		public packingService: WMS_PackingService,
 		public outboundOrderDetailService: WMS_OutboundOrderDetailProvider,
 		public vehicleService: SHIP_VehicleProvider,
 		public staffService: HRM_StaffProvider,
@@ -312,7 +314,7 @@ export class OutboundOrderDetailPage extends PageBase {
 		this.query.Id = this.formGroup.get('Id').value;
 		this.query.ToStatus = 'Open';
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/OutboundOrder/ChangeStatus/', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.changeStatus(this.query))
 			.then((result: any) => {
 				this.env.showMessage('Saved', 'success');
 				this.refresh();
@@ -344,7 +346,7 @@ export class OutboundOrderDetailPage extends PageBase {
 			isForceCreate: isForceCreate,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.connect('GET', 'WMS/Packing/CreateShippingFromPacking', packingQuery).toPromise())
+			.showLoading('Please wait for a few moments', this.packingService.createShippingFromPacking(packingQuery))
 			.then((rs) => {
 				this.env.showMessage('Saved', 'success');
 				this.refreshSegmentView();
@@ -368,7 +370,7 @@ export class OutboundOrderDetailPage extends PageBase {
 	printQRCode() {
 		let query = { IDPacking: this.selectedItems.map((d) => d.Id) };
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/OutboundOrder/getStaticPaymentQRCode', query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.getStaticPaymentQRCode(query))
 			.then((resp: any) => {
 				if (resp) {
 					console.log(resp);
@@ -710,7 +712,7 @@ export class OutboundOrderDetailPage extends PageBase {
 			if (this.segmentView == 's2') {
 				if (!this.item.PickingList || reload) {
 					this.env
-						.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Picking/', queryOutbound).toPromise())
+						.showLoading('Please wait for a few moments', this.pageProvider.getOutboundLinkedPicking(queryOutbound))
 						.then(async (result: any) => {
 							this.item.PickingList = result;
 							this.item.PickingList.forEach((i) => {
@@ -726,7 +728,7 @@ export class OutboundOrderDetailPage extends PageBase {
 			if (this.segmentView == 's3') {
 				if (!this.item.PackingList || reload) {
 					this.env
-						.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Packing/', queryOutbound).toPromise())
+						.showLoading('Please wait for a few moments', this.pageProvider.getOutboundLinkedPacking(queryOutbound))
 						.then(async (result: any) => {
 							this.item.PackingList = result;
 							this.item.PackingList.forEach((i) => {
@@ -742,7 +744,7 @@ export class OutboundOrderDetailPage extends PageBase {
 			if (this.segmentView == 's4') {
 				if (!this.item.ShippingList || reload) {
 					this.env
-						.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Shipping/', queryOutbound).toPromise())
+						.showLoading('Please wait for a few moments', this.pageProvider.getOutboundLinkedShipping(queryOutbound))
 						.then(async (result: any) => {
 							this.item.ShippingList = result;
 							this.item.ShippingList.forEach((i) => {

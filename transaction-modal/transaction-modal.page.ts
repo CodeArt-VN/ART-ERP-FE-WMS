@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 
 import { FormBuilder, FormControl } from '@angular/forms';
-import { WMS_TransactionProvider } from 'src/app/services/static/services.service';
+import { WmsTransactionService } from '../.services/wms-transaction.service';
 @Component({
 	selector: 'app-transaction-modal',
 	templateUrl: './transaction-modal.page.html',
@@ -20,7 +20,7 @@ export class TransactionModalPage extends PageBase {
 	update = false;
 
 	constructor(
-		public pageProvider: WMS_TransactionProvider,
+		public pageProvider: WmsTransactionService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -69,9 +69,8 @@ export class TransactionModalPage extends PageBase {
 	}
 
 	revertTransaction(fg) {
-		this.pageProvider.commonService
-			.connect('POST', 'WMS/Transaction/RevertTransaction', { Id: fg.Id })
-			.toPromise()
+		this.pageProvider
+			.revertTransaction({ Id: fg.Id })
 			.then(() => {
 				this.update = true;
 				super.refresh();

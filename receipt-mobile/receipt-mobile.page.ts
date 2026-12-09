@@ -4,9 +4,9 @@ import { AlertController, LoadingController, ModalController, NavController, Pop
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { BRA_BranchProvider, CRM_ContactProvider, PURCHASE_OrderProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, PURCHASE_OrderProvider } from 'src/app/services/static/services.service';
+import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 import { SearchAsyncPopoverPage } from '../../PURCHASE/search-async-popover/search-async-popover.page';
 import { CopyFromPurchaseOrderToReceiptModalPage } from '../../PURCHASE/copy-from-purchase-order-to-receipt-modal/copy-from-purchase-order-to-receipt-modal.page';
 
@@ -19,7 +19,7 @@ import { CopyFromPurchaseOrderToReceiptModalPage } from '../../PURCHASE/copy-fro
 export class ReceiptMobilePage extends PageBase {
 	canAddNew = false;
 	constructor(
-		public pageProvider: WMS_ReceiptProvider,
+		public pageProvider: WMS_ReceiptService,
 		public purchaseOrderProvider: PURCHASE_OrderProvider,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
@@ -126,13 +126,6 @@ export class ReceiptMobilePage extends PageBase {
 							cssClass: 'danger-btn',
 							handler: () => {
 								let publishEventCode = this.pageConfig.pageName;
-								let apiPath = {
-									method: 'POST',
-									url: function () {
-										return ApiSetting.apiDomain('WMS/Receipt/ReceiveReceipt/');
-									},
-								};
-
 								if (this.submitAttempt == false) {
 									this.submitAttempt = true;
 
@@ -146,9 +139,8 @@ export class ReceiptMobilePage extends PageBase {
 										})
 										.then((loading) => {
 											loading.present();
-											this.pageProvider.commonService
-												.connect(apiPath.method, apiPath.url(), postDTO)
-												.toPromise()
+											this.pageProvider
+												.receiveReceipt(postDTO)
 												.then((savedItem: any) => {
 													if (publishEventCode) {
 														this.env.publishEvent({
@@ -260,11 +252,9 @@ export class ReceiptMobilePage extends PageBase {
 	async createInvoice() {
 		this.env
 			.actionConfirm('createinvoice', this.selectedItems.length, this.item?.Name,this.pageConfig.pageTitle, () =>
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/Receipt/CreateInvoice/', {
-						Ids: this.selectedItems.map((d) => d.Id),
-					})
-					.toPromise()
+				this.pageProvider.createInvoice({
+					Ids: this.selectedItems.map((d) => d.Id),
+				})
 			)
 			.then((resp: any) => {
 				this.env
@@ -308,9 +298,8 @@ export class ReceiptMobilePage extends PageBase {
 
 	deliveryReceipt() {
 		let ids = this.selectedItems.map((x) => x.Id);
-		this.pageProvider.commonService
-			.connect('POST', 'WMS/Receipt/ChangeStatus/', { Ids: ids, Status: 'Delivering' })
-			.toPromise()
+		this.pageProvider
+			.changeStatus({ Ids: ids, Status: 'Delivering' })
 			.then((resp) => {
 				this.env.showMessage('Status changed successfully', 'success');
 				this.refresh();

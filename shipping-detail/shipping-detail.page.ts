@@ -9,8 +9,8 @@ import {
 	SYS_SchemaProvider,
 	WMS_ItemProvider,
 	WMS_ShippingDetailProvider,
-	WMS_ShippingProvider,
 } from 'src/app/services/static/services.service';
+import { WMS_ShippingService } from '../.services/wms-shipping.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Schema } from 'src/app/interfaces/options-interface';
@@ -40,7 +40,7 @@ export class ShippingDetailPage extends PageBase {
 
 	//#region Init
 	constructor(
-		public pageProvider: WMS_ShippingProvider,
+		public pageProvider: WMS_ShippingService,
 		public shippingDetailService: WMS_ShippingDetailProvider,
 		public itemService: WMS_ItemProvider,
 		public commonService: CommonService,
@@ -184,7 +184,7 @@ export class ShippingDetailPage extends PageBase {
 		this.query.Id = this.formGroup.get('Id').value;
 		this.env.showPrompt('Are you sure you want to close all shipping items?', null, 'Close the delivery').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/Shipping/CloseShipping/', this.query).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.closeShipping(this.query))
 				.then(async (result: any) => {
 					this.refresh();
 				})
@@ -237,9 +237,8 @@ export class ShippingDetailPage extends PageBase {
 			}
 			if (this.submitAttempt == false) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Shipping/UpdateQuantityOnHand/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantityOnHand(obj)
 					.then((result: any) => {
 						if (result && result.length > 0) {
 							let groups = <FormArray>this.formGroup.controls.ShippingDetails;
@@ -300,9 +299,8 @@ export class ShippingDetailPage extends PageBase {
 
 			if (!this.submitAttempt && obj.length > 0) {
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('PUT', 'WMS/Shipping/UpdateQuantityOnHand/', obj)
-					.toPromise()
+				this.pageProvider
+					.updateQuantityOnHand(obj)
 					.then(() => {
 						this.env.showMessage('Saved', 'success');
 						this.item._IsShippedAll = !this.item._IsShippedAll;
@@ -424,9 +422,8 @@ export class ShippingDetailPage extends PageBase {
 				if (this.submitAttempt == false) {
 					this.env.showPrompt('Are you sure you want to complete?', null, 'Complete').then((_) => {
 						this.submitAttempt = true;
-						this.pageProvider.commonService
-							.connect('PUT', 'WMS/Shipping/UpdateQuantityOnHand/', obj)
-							.toPromise()
+						this.pageProvider
+							.updateQuantityOnHand(obj)
 							.then((result: any) => {
 								if (result) {
 									this.env.showMessage('Saved', 'success');

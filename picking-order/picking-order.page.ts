@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider, WMS_PickingProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider } from 'src/app/services/static/services.service';
+import { WMS_PickingService } from '../.services/wms-picking.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 
@@ -15,7 +16,7 @@ import { SortConfig } from 'src/app/interfaces/options-interface';
 export class PickingOrderPage extends PageBase {
 	statusList = [];
 	constructor(
-		public pageProvider: WMS_PickingProvider,
+		public pageProvider: WMS_PickingService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public modalController: ModalController,
@@ -64,9 +65,8 @@ export class PickingOrderPage extends PageBase {
 				value1: this.selectedItems.length,
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/picking-order/Approve', obj)
-					.toPromise()
+				this.pageProvider
+					.approvePickingOrder(obj)
 					.then((_) => {
 						this.refresh();
 					})
@@ -90,9 +90,8 @@ export class PickingOrderPage extends PageBase {
 				value: { value1: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/picking-order/Disapprove', obj)
-					.toPromise()
+				this.pageProvider
+					.disapprovePickingOrder(obj)
 					.then((_) => {
 						this.refresh();
 					})

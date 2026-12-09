@@ -25,4 +25,9 @@ describe('WmsTransactionService', () => {
 		service.rebuild(body);
 		expect(connect).toHaveBeenCalledWith('POST', 'WMS/Transaction/Rebuild', body);
 	});
+
+	it('listTransactions reads paged ledger rows', () => {
+		service.listTransactions({ Take: 200 });
+		expect(connect).toHaveBeenCalledWith('GET', 'WMS/Transaction', { Take: 200 });
+	});
 });

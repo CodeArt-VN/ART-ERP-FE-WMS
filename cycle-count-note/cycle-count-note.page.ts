@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SHIP_ShipmentProvider, WMS_CycleCountProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { WMS_CycleCountService } from '../.services/wms-cycle-count.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 import { ActivatedRoute } from '@angular/router';
@@ -21,7 +21,7 @@ export class CycleCountNotePage extends PageBase {
 	statusList = [];
 	branch;
 	constructor(
-		public pageProvider: WMS_CycleCountProvider,
+		public pageProvider: WMS_CycleCountService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -51,9 +51,7 @@ export class CycleCountNotePage extends PageBase {
 	}
 	loadData(event) {
 		this.sort;
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('WMS/CycleCount/List');
-		};
+		this.pageProvider.enableCycleCountListRead();
 		super.loadData(event);
 	}
 
@@ -108,13 +106,6 @@ export class CycleCountNotePage extends PageBase {
 
 		this.submitAttempt = true;
 
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('WMS/CycleCount/CycleCountDetailList/');
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -123,9 +114,8 @@ export class CycleCountNotePage extends PageBase {
 			.then((loading) => {
 				loading.present();
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), docQuery)
-					.toPromise()
+				this.pageProvider
+					.cycleCountDetailList(docQuery)
 					.then((resp: any) => {
 						resp;
 						this.sheets = resp;

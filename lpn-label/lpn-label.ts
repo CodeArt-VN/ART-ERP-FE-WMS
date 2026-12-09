@@ -6,7 +6,6 @@ import {
 	BRA_BranchProvider,
 	CRM_ContactProvider,
 	WMS_ItemProvider,
-	WMS_LicencePlateNumberProvider,
 	WMS_LocationProvider,
 	WMS_ReceiptDetailProvider,
 	WMS_ReceiptProvider,
@@ -15,6 +14,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import QRCode from 'qrcode';
 import { lib } from 'src/app/services/static/global-functions';
+import { WMS_LicencePlateNumberService } from '../.services/wms-licence-plate-number.service';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 
@@ -36,7 +36,7 @@ export class LPNLabelPage extends PageBase {
 	IDReceipt: number;
 	IDItem;
 	constructor(
-		public pageProvider: WMS_LicencePlateNumberProvider,
+		public pageProvider: WMS_LicencePlateNumberService,
 		public receiptProvider: WMS_ReceiptProvider,
 		public itemProvider: WMS_ItemProvider,
 		public receiptDetailProvider: WMS_ReceiptDetailProvider,
@@ -241,7 +241,7 @@ export class LPNLabelPage extends PageBase {
 
 	GetLabel() {
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'WMS/LicencePlateNumber/GetLabel', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.getLabel(this.query))
 			.then((data: any) => {
 				if (data) {
 					this.itemPalletsList = data;

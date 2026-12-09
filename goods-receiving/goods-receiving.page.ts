@@ -2,8 +2,10 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider, PURCHASE_OrderProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
+import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 import { ApiSetting } from 'src/app/services/static/api-setting';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
@@ -16,12 +18,12 @@ import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.ser
 })
 export class GoodsReceivingPage extends PageBase {
 	constructor(
-		public pageProvider: WMS_ReceiptProvider,
+		public pageProvider: WMS_ReceiptService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public scanner: BarcodeScannerService,
 		public modalController: ModalController,
-		public purchaseProvider: PURCHASE_OrderProvider,
+		public purchaseProvider: PURCHASE_OrderService,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
 		public loadingController: LoadingController,
@@ -29,23 +31,6 @@ export class GoodsReceivingPage extends PageBase {
 		public navCtrl: NavController
 	) {
 		super();
-
-		Object.assign(purchaseProvider, {
-			copyToReceipt(item) {
-				console.log(item);
-				return new Promise((resolve, reject) => {
-					this.commonService
-						.connect('POST', ApiSetting.apiDomain('PURCHASE/Order/CopyToReceipt/'), item)
-						.toPromise()
-						.then((data) => {
-							resolve(data);
-						})
-						.catch((err) => {
-							reject(err);
-						});
-				});
-			},
-		});
 	}
 
 	storerList = [];
@@ -120,13 +105,6 @@ export class GoodsReceivingPage extends PageBase {
 							cssClass: 'danger-btn',
 							handler: () => {
 								let publishEventCode = this.pageConfig.pageName;
-								let apiPath = {
-									method: 'POST',
-									url: function () {
-										return ApiSetting.apiDomain('WMS/Receipt/ReceiveReceipt/');
-									},
-								};
-
 								if (this.submitAttempt == false) {
 									this.submitAttempt = true;
 
@@ -140,9 +118,8 @@ export class GoodsReceivingPage extends PageBase {
 										})
 										.then((loading) => {
 											loading.present();
-											this.pageProvider.commonService
-												.connect(apiPath.method, apiPath.url(), postDTO)
-												.toPromise()
+											this.pageProvider
+												.receiveReceipt(postDTO)
 												.then((savedItem: any) => {
 													if (publishEventCode) {
 														this.env.publishEvent({

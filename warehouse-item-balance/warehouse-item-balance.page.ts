@@ -3,7 +3,6 @@ import { NavController, ModalController, AlertController, LoadingController, Pop
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
-	AC_PeriodCategoryProvider,
 	AC_PostingPeriodProvider,
 	CRM_ContactProvider,
 	WMS_ItemBalanceProvider,
@@ -14,6 +13,8 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { applyItemDisplay, itemDisplayQuery, itemIdsToLoad, storerIdFromBranch, uomDisplayQuery } from './warehouse-item-balance.util';
+import { WMS_StorerService } from '../.services/wms-storer.service';
+import { WMS_PeriodCategoryService } from '../.services/wms-period-category.service';
 
 @Component({
 	selector: 'app-warehouse-item-balance',
@@ -33,7 +34,8 @@ export class WareHouseItemBalancePage extends PageBase {
 		public itemProvider: WMS_ItemProvider,
 		public uomProvider: WMS_ItemUoMProvider,
 		public contactProvider: CRM_ContactProvider,
-		public periodCategoryProvider: AC_PeriodCategoryProvider,
+		public periodCategoryService: WMS_PeriodCategoryService,
+		public storerService: WMS_StorerService,
 		public periodProvider: AC_PostingPeriodProvider,
 
 		public modalController: ModalController,
@@ -69,9 +71,8 @@ export class WareHouseItemBalancePage extends PageBase {
 		const token = ++this.storerToken;
 		Promise.all([
 			this.contactProvider.read({ IsStorer: true }).catch(() => ({ data: [] })),
-			this.contactProvider.commonService
-				.connect('GET', 'WMS/Storer/ByBranch', {})
-				.toPromise()
+			this.storerService
+				.byBranch({})
 				.catch(() => null),
 		]).then(([resp, storer]: any[]) => {
 			if (token !== this.storerToken) return;
@@ -139,9 +140,8 @@ export class WareHouseItemBalancePage extends PageBase {
 	}
 	loadCategories() {
 		//Change warehouse
-		this.periodCategoryProvider.commonService
-			.connect('GET', '/AC/PeriodCategory/GetNearestPeriodCategory', { IDBranch: this.formGroup.controls.IDBranch.value })
-			.toPromise()
+		this.periodCategoryService
+			.getNearestPeriodCategory({ IDBranch: this.formGroup.controls.IDBranch.value })
 			.then((resp: any) => {
 				this.periodCategoryList = [...resp];
 				if (this.periodCategoryList.length > 0) {

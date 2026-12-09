@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider, WMS_ShippingProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider } from 'src/app/services/static/services.service';
+import { WMS_ShippingService } from '../.services/wms-shipping.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 
@@ -15,7 +16,7 @@ import { SortConfig } from 'src/app/interfaces/options-interface';
 export class ShippingPage extends PageBase {
 	statusList = [];
 	constructor(
-		public pageProvider: WMS_ShippingProvider,
+		public pageProvider: WMS_ShippingService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public modalController: ModalController,
@@ -64,9 +65,8 @@ export class ShippingPage extends PageBase {
 				value: this.selectedItems.length,
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/shipping/Approve', obj)
-					.toPromise()
+				this.pageProvider
+					.approveShipping(obj)
 					.then((_) => {
 						this.refresh();
 					})
@@ -90,9 +90,8 @@ export class ShippingPage extends PageBase {
 				value: { value: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/shipping/Disapprove', obj)
-					.toPromise()
+				this.pageProvider
+					.disapproveShipping(obj)
 					.then((_) => {
 						this.refresh();
 					})

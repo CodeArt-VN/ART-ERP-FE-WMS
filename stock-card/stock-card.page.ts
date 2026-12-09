@@ -2,7 +2,8 @@ import { Component, Input } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { CRM_ContactProvider, WMS_ItemProvider, WMS_TransactionProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import { WmsTransactionService } from '../.services/wms-transaction.service';
 import QRCode from 'qrcode';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -19,7 +20,7 @@ export class StockCardPage extends PageBase {
 	sheets = [];
 	constructor(
 		//public pageProvider: WMS_StockCardProvider,
-		public pageProvider: WMS_TransactionProvider,
+		public pageProvider: WmsTransactionService,
 		public itemProvider: WMS_ItemProvider,
 		public contactProvider: CRM_ContactProvider,
 		public modalController: ModalController,
@@ -130,9 +131,8 @@ export class StockCardPage extends PageBase {
 		this.query.Take = 200;
 		this.query.Skip = paging ? this.item?.data?.length || 0 : 0;
 		this.pageConfig.showSpinner = !paging;
-		this.pageProvider.commonService
-			.connect('GET', 'WMS/Transaction', this.query)
-			.toPromise()
+		this.pageProvider
+			.listTransactions(this.query)
 			.then((rs: any) => {
 				const refList = Array.isArray(rs?._RefList) ? rs._RefList : [];
 				if (rs) {

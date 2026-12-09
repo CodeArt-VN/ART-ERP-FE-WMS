@@ -6,8 +6,8 @@ import { of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
+import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 import {
 	BRA_BranchProvider,
 	CRM_ContactProvider,
@@ -15,7 +15,6 @@ import {
 	WMS_LocationProvider,
 	WMS_ReceiptDetailProvider,
 	WMS_ReceiptPalletizationProvider,
-	WMS_ReceiptProvider,
 } from 'src/app/services/static/services.service';
 import { isShipmentReturnReceipt } from './receipt-detail.util';
 
@@ -35,7 +34,7 @@ export class ReceiptDetailPage extends PageBase {
 	statusList = [];
 	typeList = [];
 	constructor(
-		public pageProvider: WMS_ReceiptProvider,
+		public pageProvider: WMS_ReceiptService,
 		public receiptDetailProvider: WMS_ReceiptDetailProvider,
 		public receiptPalletizationProvider: WMS_ReceiptPalletizationProvider,
 		public contactProvider: CRM_ContactProvider,
@@ -87,26 +86,6 @@ export class ReceiptDetailPage extends PageBase {
 			Lines: this.formBuilder.array([]),
 		});
 		if (this.env.user.IDBusinessPartner > 0 && this.env.user.SysRoles.includes('VENDOR')) this.vendorView = true;
-		if (!pageProvider['importDetail']) {
-			Object.assign(pageProvider, {
-				importDetail(fileToUpload: File, id) {
-					const formData: FormData = new FormData();
-					formData.append('fileKey', fileToUpload, fileToUpload.name);
-					return new Promise((resolve, reject) => {
-						this.pageProvider.commonService
-							.connect('UPLOAD', ApiSetting.apiDomain('WMS/Receipt/ImportReceiptDetailFile/' + id), formData)
-							.toPromise()
-							.then((data) => {
-								resolve(data);
-							})
-							.catch((err) => {
-								this.checkError(err);
-								reject(err);
-							});
-					});
-				},
-			});
-		}
 		this._vendorDataSource = this.buildSelectDataSource((term) => {
 			return this.contactProvider.search({ SkipAddress: true, IsVendor: true, SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term });
 		});
@@ -435,9 +414,8 @@ export class ReceiptDetailPage extends PageBase {
 			message: 'Xin vui lòng chờ xử lý dữ liệu trong giây lát...',
 		});
 		await loading.present().then(() => {
-			return this.pageProvider.commonService
-				.connect('POST', ApiSetting.apiDomain('WMS/Receipt/Palletize'), { Id: this.id })
-				.toPromise()
+			return this.pageProvider
+				.palletize(this.id)
 				.then((resp) => {
 					if (resp) {
 						this.item = resp;
@@ -459,15 +437,11 @@ export class ReceiptDetailPage extends PageBase {
 	}
 
 	unpalletize() {
-		return this.pageProvider.commonService
-			.connect('POST', ApiSetting.apiDomain('WMS/Receipt/Unpalletize'), {
-				Id: this.id,
-			})
-			.subscribe((resp) => {
-				this.item = resp;
-				this.env.publishEvent({ Code: this.pageConfig.pageName });
-				this.loadedData();
-			});
+		return this.pageProvider.unpalletize({ Id: this.id }).then((resp) => {
+			this.item = resp;
+			this.env.publishEvent({ Code: this.pageConfig.pageName });
+			this.loadedData();
+		});
 	}
 
 	changedToLocation(group, e) {
@@ -512,28 +486,19 @@ export class ReceiptDetailPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('WMS/Receipt/ReceiveReceipt/');
-								},
-							};
-
 							if (this.submitAttempt == false) {
-								this.submitAttempt = true;
+							this.submitAttempt = true;
 
-								let postDTO = { Ids: [this.formGroup.get('Id').value] };
+							let postDTO = { Ids: [this.formGroup.get('Id').value] };
 
-								this.loadingController
-									.create({
-										cssClass: 'my-custom-class',
-										message: 'Please wait for a few moments',
-									})
-									.then((loading) => {
-										loading.present();
-										this.pageProvider.commonService
-											.connect(apiPath.method, apiPath.url(), postDTO)
-											.toPromise()
+							this.loadingController
+								.create({
+									cssClass: 'my-custom-class',
+									message: 'Please wait for a few moments',
+								})
+								.then((loading) => {
+									loading.present();
+								this.pageProvider.receiveReceipt(postDTO)
 											.then((savedItem: any) => {
 												if (publishEventCode) {
 													this.env.publishEvent({
@@ -576,7 +541,7 @@ export class ReceiptDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider['importDetail'](event.target.files[0], this.id)
+			this.pageProvider.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();
@@ -634,11 +599,10 @@ export class ReceiptDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/Receipt/CreateInvoice/', {
+				this.pageProvider
+					.createInvoice({
 						Ids: [this.item.Id],
 					})
-					.toPromise()
 			)
 			.then((resp: any) => {
 				this.env
@@ -659,9 +623,8 @@ export class ReceiptDetailPage extends PageBase {
 
 	deliveryReceipt() {
 		let ids = [this.formGroup.get('Id').value];
-		this.pageProvider.commonService
-			.connect('POST', 'WMS/Receipt/ChangeStatus/', { Ids: ids, Status: 'Delivering' })
-			.toPromise()
+		this.pageProvider
+			.changeStatus({ Ids: ids, Status: 'Delivering' })
 			.then((resp) => {
 				this.env.showMessage('Status changed successfully', 'success');
 				this.refresh();

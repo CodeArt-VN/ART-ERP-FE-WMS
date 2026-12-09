@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SALE_OrderProvider, SHIP_ShipmentProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SHIP_ShipmentService } from '../../SHIP/.services/shipment.service';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 
@@ -20,7 +20,7 @@ export class ReturnedLlistPage extends PageBase {
 	ngayIn = '';
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public alertCtrl: AlertController,
@@ -38,10 +38,12 @@ export class ReturnedLlistPage extends PageBase {
 		this.query.IDStatus = '[306]';
 	}
 
+	preLoadData(event?: any) {
+		this.pageProvider.enableShipmentListRead();
+		super.preLoadData(event);
+	}
+
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
 		super.loadData(event);
 	}
 
@@ -75,13 +77,6 @@ export class ReturnedLlistPage extends PageBase {
 
 		this.submitAttempt = true;
 
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/ShipmentReview');
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -90,9 +85,8 @@ export class ReturnedLlistPage extends PageBase {
 			.then((loading) => {
 				loading.present();
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), docQuery)
-					.toPromise()
+				this.pageProvider
+					.shipmentReview(docQuery)
 					.then((resp: any) => {
 						this.warehouses = [];
 						let checkCanRecieve = resp.length > 0;
@@ -281,15 +275,8 @@ export class ReturnedLlistPage extends PageBase {
 		let ids = JSON.stringify(selected);
 		this.submitAttempt = true;
 
-		let apiPath = {
-			method: 'POST',
-			url: function (ids) {
-				return ApiSetting.apiDomain('SHIP/Shipment/ConfirmInboundReturn/' + ids);
-			},
-		};
-		this.pageProvider.commonService
-			.connect(apiPath.method, apiPath.url(ids), this.query)
-			.toPromise()
+		this.pageProvider
+			.confirmInboundReturn(ids, this.query)
 			.then((resp: any) => {
 				this.env.showMessage('Returned goods inbound confirmed', 'success');
 				this.sheets = [];

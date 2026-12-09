@@ -14,7 +14,6 @@ import {
 	CRM_ContactProvider,
 	WMS_ItemProvider,
 	WMS_LocationProvider,
-	WMS_TransactionProvider,
 	WMS_ZoneProvider,
 } from 'src/app/services/static/services.service';
 
@@ -38,7 +37,7 @@ export class WarehouseTransactionPage extends PageBase {
 	signedTransactionQuantity = signedTransactionQuantity;
 
 	constructor(
-		public pageProvider: WMS_TransactionProvider,
+		public pageProvider: WmsTransactionService,
 		public env: EnvService,
 		public route: ActivatedRoute,
 		public alertCtrl: AlertController,
@@ -156,9 +155,8 @@ export class WarehouseTransactionPage extends PageBase {
 		this.query.SortBy = 'Id_desc';
 		this.query.Take = 200;
 		this.query.Skip = paging ? this.items.length : 0;
-		this.pageProvider.commonService
-			.connect('GET', 'WMS/Transaction', this.query)
-			.toPromise()
+		this.pageProvider
+			.listTransactions(this.query)
 			.then((rs: any) => {
 				const refList = rs?._RefList || [];
 				if (rs?._RefList) {

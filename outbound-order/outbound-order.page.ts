@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider, WMS_OutboundOrderProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, SYS_ConfigProvider } from 'src/app/services/static/services.service';
+import { WMS_OutboundOrderService } from '../.services/wms-outbound-order.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 
@@ -17,7 +18,7 @@ export class OutboundOrderPage extends PageBase {
 	storerList = [];
 	branchList = [];
 	constructor(
-		public pageProvider: WMS_OutboundOrderProvider,
+		public pageProvider: WMS_OutboundOrderService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public modalController: ModalController,
@@ -84,7 +85,7 @@ export class OutboundOrderPage extends PageBase {
 			.then((_) => {
 				this.submitAttempt = true;
 				this.env
-					.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'WMS/OutboundOrder/MergeOrders/', obj).toPromise())
+					.showLoading('Please wait for a few moments', this.pageProvider.mergeOrders(obj))
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });
@@ -112,9 +113,8 @@ export class OutboundOrderPage extends PageBase {
 				value: { value1: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/outbound-order/Approve', obj)
-					.toPromise()
+				this.pageProvider
+					.approveOutboundOrder(obj)
 					.then((_) => {
 						this.refresh();
 					})
@@ -137,9 +137,8 @@ export class OutboundOrderPage extends PageBase {
 				value: { value1: this.selectedItems.length },
 			})
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('POST', 'WMS/outbound-order/Disapprove', obj)
-					.toPromise()
+				this.pageProvider
+					.disapproveOutboundOrder(obj)
 					.then((_) => {
 						this.refresh();
 					})

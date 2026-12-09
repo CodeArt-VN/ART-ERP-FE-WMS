@@ -8,13 +8,16 @@ import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { WMS_PriceListService } from '../.services/wms-price-list.service';
+import { WMS_PriceListDetailService } from '../.services/wms-price-list-detail.service';
+import { WMS_ItemService } from '../.services/wms-item.service';
+import { vw_WMS_LotLocLPNService } from '../.services/vw-wms-lot-loc-lpn.service';
+import { WMS_ItemInBranchService } from '../.services/wms-item-in-branch.service';
+import { WMS_SysConfigService } from '../.services/wms-sys-config.service';
 import {
 	BRA_BranchProvider,
 	WMS_ItemProvider,
 	WMS_ItemUoMProvider,
-	WMS_PriceListDetailProvider,
-	WMS_PriceListProvider,
 	WMS_ItemGroupProvider,
 	WMS_UoMProvider,
 	WMS_ZoneProvider,
@@ -23,8 +26,6 @@ import {
 	CRM_ContactProvider,
 	WMS_LocationProvider,
 	FINANCE_TaxDefinitionProvider,
-	WMS_ItemInBranchProvider,
-	vw_WMS_LotLocLPNProvider,
 	WMS_PutawayStrategyProvider,
 	WMS_AllocationStrategyProvider,
 	PURCHASE_ItemPlanningDataProvider,
@@ -142,22 +143,23 @@ export class ItemDetailPage extends PageBase {
 		},
 	};
 	constructor(
-		public pageProvider: WMS_ItemProvider,
-		public itemInBranchProvider: WMS_ItemInBranchProvider,
+		public pageProvider: WMS_ItemService,
+		public itemInBranchService: WMS_ItemInBranchService,
 		public itemGroupProvider: WMS_ItemGroupProvider,
 		public itemUoMProvider: WMS_ItemUoMProvider,
 		public itemPlanningDataProvider: PURCHASE_ItemPlanningDataProvider,
 		public putawayStrategyProvider: WMS_PutawayStrategyProvider,
 		public allocationStrategyProvider: WMS_AllocationStrategyProvider,
-		public vwLotLocLPNProvider: vw_WMS_LotLocLPNProvider,
+		public vwLotLocLPNService: vw_WMS_LotLocLPNService,
+		public sysConfigService: WMS_SysConfigService,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
 		public zoneProvider: WMS_ZoneProvider,
 		public locationProvider: WMS_LocationProvider,
 		public cartonGroupProvider: WMS_CartonGroupProvider,
 		public uomProvider: WMS_UoMProvider,
-		public priceListProvider: WMS_PriceListProvider,
-		public priceListDetailProvider: WMS_PriceListDetailProvider,
+		public priceListService: WMS_PriceListService,
+		public priceListDetailService: WMS_PriceListDetailService,
 		public itemInWarehouseConfig: WMS_ItemInWarehouseConfigProvider,
 		public taxProvider: FINANCE_TaxDefinitionProvider,
 		public purchaseOrderInterval: PURCHASE_OrderIntervalProvider,
@@ -301,18 +303,14 @@ export class ItemDetailPage extends PageBase {
 		});
 
 		Promise.all([
-			this.pageProvider.commonService
-				.connect('GET', 'SYS/Config/ConfigByBranch', {
-					Code: 'TaxInput',
-					IDBranch: this.env.selectedBranch,
-				})
-				.toPromise(),
-			this.pageProvider.commonService
-				.connect('GET', 'SYS/Config/ConfigByBranch', {
-					Code: 'TaxOutput',
-					IDBranch: this.env.selectedBranch,
-				})
-				.toPromise(),
+			this.sysConfigService.configByBranch({
+				Code: 'TaxInput',
+				IDBranch: this.env.selectedBranch,
+			}),
+			this.sysConfigService.configByBranch({
+				Code: 'TaxOutput',
+				IDBranch: this.env.selectedBranch,
+			}),
 			this.itemGroupProvider.read({
 				Take: 5000,
 			}),
@@ -795,9 +793,8 @@ export class ItemDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.vwLotLocLPNProvider.commonService
-					.connect('GET', 'vw/WMS/LotLocLPN/', query)
-					.toPromise()
+				this.vwLotLocLPNService
+					.listByItemBranch(query)
 					.then((data: any) => {
 						data.forEach((d) => {
 							d.QtyAdjust = 0;
@@ -831,9 +828,8 @@ export class ItemDetailPage extends PageBase {
 			this.env
 				.showLoading(
 					'Please wait for a few moments',
-					this.itemInBranchProvider.commonService
-						.connect('GET', 'WMS/ItemInBranch/', query)
-						.toPromise()
+					this.itemInBranchService
+						.getByItemAndBranch(query)
 						.then((data: any) => {
 							let formGroupIDBranch = this.formGroup.get('IDBranch').value;
 							let IDBranchItemInBranch = this.formGroup.get('IDBranchItemInBranch').value;
@@ -1055,19 +1051,11 @@ export class ItemDetailPage extends PageBase {
 	loadPriceList() {
 		this.segmentView.ShowSpinner = true;
 
-		let apiPath = {
-			method: 'GET',
-			url: function (Id) {
-				return ApiSetting.apiDomain('WMS/PriceList/PriceListByItem/' + Id);
-			},
-		};
-
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(this.id), this.priceListQuery)
-					.toPromise()
+				this.priceListService
+					.priceListByItem(this.id, this.priceListQuery)
 					.then((data: any) => {
 						data.forEach((i) => {
 							if (!i.Prices) i.Prices = [];
@@ -1111,15 +1099,8 @@ export class ItemDetailPage extends PageBase {
 	}
 
 	savePriceDetail(p) {
-		let apiPath = {
-			method: 'POST',
-			url: function (id) {
-				return ApiSetting.apiDomain('WMS/PriceListDetail/CalcPrice/' + id);
-			},
-		};
-		this.priceListDetailProvider.commonService
-			.connect(apiPath.method, apiPath.url(p.Id), p)
-			.toPromise()
+		this.priceListDetailService
+			.calcPrice(p.Id, p)
 			.then((resp: any) => {
 				this.env.showMessage('Changes saved', 'success');
 				this.loadPriceList();
@@ -1152,7 +1133,7 @@ export class ItemDetailPage extends PageBase {
 					submitItem.Id = idItemInBranch;
 					submitItem.IDBranch = this.formGroup.get('IDBranchItemInBranch').value;
 
-					this.itemInBranchProvider
+					this.itemInBranchService
 						.save(submitItem, this.pageConfig.isForceCreate)
 						.then((savedItem: any) => {
 							resolve(savedItem);
@@ -1275,7 +1256,7 @@ export class ItemDetailPage extends PageBase {
 							text: 'Đồng ý xóa',
 							cssClass: 'danger-btn',
 							handler: () => {
-								this.priceListDetailProvider.delete([{ Id: p.Id }]).then((resp) => {
+								this.priceListDetailService.delete([{ Id: p.Id }]).then((resp) => {
 									p.Id = 0;
 									p.Price = 0;
 									p.Price1 = 0;
@@ -1313,9 +1294,8 @@ export class ItemDetailPage extends PageBase {
 				this.env
 					.showLoading(
 						'Please wait for a few moments',
-						this.pageProvider.commonService
-							.connect('POST', 'WMS/Item/PostAdjustments/', result)
-							.toPromise()
+						this.pageProvider
+							.postAdjustments(result)
 							.then((res) => {
 								if (res) {
 									this.env.showAlert('Sucessfully create an adjustment note');
