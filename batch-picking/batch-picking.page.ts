@@ -16,9 +16,11 @@ import QRCode from 'qrcode';
 	standalone: false,
 })
 export class BatchPickingPage extends PageBase {
+	readonly scheduledShipmentStatus = 301;
 	warehouses = [];
 	ngayIn = '';
 	isHighLightItem = false;
+	statusList = [];
 
 	constructor(
 		public pageProvider: SHIP_ShipmentService,
@@ -44,6 +46,13 @@ export class BatchPickingPage extends PageBase {
 		this.isHighLightItem = e.target.checked;;
 	}
 
+	preLoadData(event) {
+		this.env.getStatus('ShipmentStatus').then((data) => {
+			this.statusList = data || [];
+			super.preLoadData(event);
+		});
+	}
+
 	loadData(event) {
 		this.pageProvider.enableShipmentListRead();
 		super.loadData(event);
@@ -53,8 +62,13 @@ export class BatchPickingPage extends PageBase {
 		this.items.forEach((i) => {
 			i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
 			i.DeliveryTimeText = lib.dateFormat(i.DeliveryDate, 'hh:MM');
+			i._Status = this.statusList.find((d) => d.Id == i.IDStatus);
 		});
 		super.loadedData(event);
+	}
+
+	get canCreateOutboundFromSelection() {
+		return this.selectedItems.length > 0 && this.selectedItems.every((m) => m.IDStatus == this.scheduledShipmentStatus);
 	}
 
 	sheets: any = [];
@@ -403,6 +417,10 @@ export class BatchPickingPage extends PageBase {
 		if (!(ids.length > 0)) {
 			return;
 		}
+		if (!this.canCreateOutboundFromSelection) {
+			this.env.showMessage('Only scheduled shipments can create an outbound order', 'warning');
+			return;
+		}
 		let obj = {
 			IDs: ids,
 		};
@@ -416,6 +434,10 @@ export class BatchPickingPage extends PageBase {
 				} else {
 					this.env.showMessage('cannot save!', 'danger');
 				}
+			})
+			.catch((err) => {
+				const message = err?.error?.message || err?.message || 'Only scheduled shipments can create an outbound order';
+				this.env.showMessage(message, 'danger');
 			});
 	}
 	exportPicking() {
