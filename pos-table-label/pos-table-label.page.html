@@ -5,8 +5,8 @@
 		</ion-buttons>
 		<ion-buttons slot="end">
 			<!-- <ion-button (click)="changePrintMode()" title="{{'Printing option' | translate}}">
-				<ion-icon slot="icon-only" [name]="printMode == 'Ruy96' ? 'cut-outline':'file-tray-full-outline'"></ion-icon>
-			</ion-button> -->
+      <ion-icon slot="icon-only" [name]="printMode == 'Ruy96' ? 'cut-outline':'file-tray-full-outline'"></ion-icon>
+    </ion-button> -->
 			<span class="split ion-hide-sm-down">|</span>
 			<ion-button (click)="print()" title="{{'Form printing' | translate}}">
 				<ion-icon slot="icon-only" name="print"></ion-icon>
@@ -22,7 +22,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme appPrintFix class="Ruy96 left" [ngClass]="{withFeature: pageConfig.isShowFeature}">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
 		<div class="ion-padding">
 			<div class="c-control">
 				<label class="c-label" for="TableGroup">{{'Belong to zone' | translate}}</label>
@@ -40,16 +41,19 @@
 					[virtualScroll]="true"
 				>
 					<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
+						@if (i) {
+						<div>
 							<div>
-								<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+								@for (l of i.levels; track l) {
+								<span>&nbsp;&nbsp;&nbsp;</span>
+								}
 								<span [ngOptionHighlight]="search">{{i.Name}}</span>
 							</div>
 						</div>
+						}
 					</ng-template>
 				</ng-select>
 			</div>
-
 			<div class="c-control">
 				<label class="c-label" for="IDTable">
 					<ion-text color="primary">{{'Look for table' | translate}}</ion-text>
@@ -75,7 +79,8 @@
 						</div>
 					</ng-template>
 					<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
+						@if (i) {
+						<div>
 							<div>
 								<span>#{{i.Id}}</span> -
 								<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -84,6 +89,7 @@
 								><b><span class="important" [ngOptionHighlight]="search">{{i.Name}}</span></b></small
 							>
 						</div>
+						}
 					</ng-template>
 				</ng-select>
 			</div>
@@ -98,24 +104,27 @@
 			</ion-grid>
 		</div>
 	</ion-fab>
+	}
 
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
-	<div style="overflow: auto" *ngIf="items.length && !pageConfig.showSpinner">
+	@if (items.length && !pageConfig.showSpinner) {
+	<div style="overflow: auto">
 		<section class="sheet rpt">
 			<table>
 				<!-- <thead>
-					<tr>
-						<td>
-							<div class="page-header-space"></div>
-						</td>
-					</tr>
-				</thead> -->
+            <tr>
+              <td>
+                <div class="page-header-space"></div>
+              </td>
+            </tr>
+          </thead> -->
 				<tbody>
 					<tr>
 						<td>
 							<div class="top-zone">
-								<div class="label" [ngClass]="{odd: j % 2 != 0}" *ngFor="let l of items; let j = index;">
+								@for (l of items; track l; let j = $index) {
+								<div class="label" [ngClass]="{odd: j % 2 != 0}">
 									<div class="l-frame">
 										<div class="l-img-code">
 											<img class="qrc" [src]="l.QRC" [ngStyle]="{width: ''+ lableConfig.QRCodeWidth + 'px' }" />
@@ -123,8 +132,8 @@
 										<div class="l-logo"></div>
 										<div class="l-title">
 											<!-- <div class="l-read-code" [ngStyle]="{'font-size': ''+ lableConfig.CodeFontSize + 'px' }" >
-												{{l.Value}} - {{l.data.Name}}
-											</div> -->
+                          {{l.Value}} - {{l.data.Name}}
+                        </div> -->
 											<div
 												class="l-item-name"
 												[ngStyle]="{'font-size': ''+ lableConfig.NameFontSize + 'px' , '-webkit-line-clamp': ''+ lableConfig.NameLineClamp + '' }"
@@ -134,18 +143,20 @@
 										</div>
 									</div>
 								</div>
+								}
 							</div>
 						</td>
 					</tr>
 				</tbody>
 				<!-- <tfoot>
-					<tr>
-						<td>
-							<div class="page-footer-space"></div>
-						</td>
-					</tr>
-				</tfoot> -->
+        <tr>
+          <td>
+            <div class="page-footer-space"></div>
+          </td>
+        </tr>
+      </tfoot> -->
 			</table>
 		</section>
 	</div>
+	}
 </ion-content>

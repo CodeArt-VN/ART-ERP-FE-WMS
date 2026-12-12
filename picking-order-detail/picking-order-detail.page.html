@@ -1,15 +1,20 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-buttons slot="end" *ngIf="item">
-			<ion-button title="{{'Allocate' | translate}}" (click)="allocatePicking()" *ngIf="formGroup.get('Status').value != 'Closed'">
+		@if (item) {
+		<ion-buttons slot="end">
+			@if (formGroup.get('Status').value != 'Closed') {
+			<ion-button title="{{'Allocate' | translate}}" (click)="allocatePicking()">
 				<ion-icon slot="start" name="color-filter-outline"></ion-icon>
 			</ion-button>
+			}
 		</ion-buttons>
-		<ion-buttons slot="primary" *ngIf="item && pageConfig.canEdit && formGroup.get('Status').value != 'Close'  && item?.PickingOrderDetails?.length >0">
+		} @if (item && pageConfig.canEdit && formGroup.get('Status').value != 'Close' && item?.PickingOrderDetails?.length >0) {
+		<ion-buttons slot="primary">
 			<ion-button title="{{'Close' | translate}}" color="secondary" (click)="closePick()">
 				<ion-icon color="success" slot="icon-only" name="logo-buffer"></ion-icon>
 			</ion-button>
 		</ion-buttons>
+		}
 	</app-toolbar>
 </ion-header>
 <!-- *ngIf="item && pageConfig.showSpinner==false" -->
@@ -26,18 +31,20 @@
 
 					<ion-col size="12" size-sm size-xl="4">
 						<!-- <div class="c-control" *ngIf="formGroup.get('IDOutboundOrder').value">
-              <app-form-control  [field]="{id:'IDOutboundOrder', label:'Outbound', type : 'span-text', form : formGroup }">
-                   <small label *ngIf="item?.Id">Id: {{item.Id}}</small>
-              </app-form-control>
+            <app-form-control  [field]="{id:'IDOutboundOrder', label:'Outbound', type : 'span-text', form : formGroup }">
+              <small label *ngIf="item?.Id">Id: {{item.Id}}</small>
+            </app-form-control>
 
-            </div> -->
+          </div> -->
 						<div class="c-control">
 							<app-form-control [field]="{id:'Status',label:'Status',  type : 'span-text', form : formGroup }">
-								<small label *ngIf="item?.IDOutboundOrder">
+								@if (item?.IDOutboundOrder) {
+								<small label>
 									<a [routerLink]="['/outbound-order/'+formGroup.get('IDOutboundOrder').value]" (mousedown)="$event.stopPropagation()">
 										| Outbound: {{item.IDOutboundOrder}}
 									</a></small
 								>
+								}
 							</app-form-control>
 						</div>
 					</ion-col>
@@ -66,208 +73,192 @@
 				</ion-segment>
 			</ion-toolbar>
 
-			<div class="table-contain" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="table-contain">
 				<section class="table responsive">
 					<header class="bold">
 						<div class="col-checkbox cell">
 							<input (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
 						</div>
-
 						<div class="col-id cell"></div>
-
 						<div class="col-name cell" (click)="sortToggle('ItemName')">
-							{{'Item name' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.ItemName" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'Item name' | translate}} @if (sortDetail.ItemName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-uom cell" (click)="sortToggle('UoMName')">
-							{{'UoM' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.UoMName" [name]="sortDetail.UoMName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'UoM' | translate}} @if (sortDetail.UoMName) {
+							<ion-icon class="min-btn" [name]="sortDetail.UoMName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-name cell">{{'Lot' | translate}}</div>
 						<div class="col-name cell">{{'LPN' | translate}}</div>
 						<div class="col-location cell">{{'From location' | translate}}</div>
-
 						<div class="col-name cell">{{'To location' | translate}}</div>
-
 						<div class="col-qty cell" (click)="sortToggle('Quantity')">
-							{{'Quantity' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.Quantity" [name]="sortDetail.Quantity == 'Quantity'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'Quantity' | translate}} @if (sortDetail.Quantity) {
+							<ion-icon class="min-btn" [name]="sortDetail.Quantity == 'Quantity'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
-						<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit" (click)="toggleAllQty()">
+						@if (pageConfig.canEdit) {
+						<div class="col-icon cell clickable" (click)="toggleAllQty()">
+							@if (item) {
 							<ion-icon
-								*ngIf="item"
 								[color]="item._IsPickedAll? 'danger': 'success'"
 								[name]="item._IsPickedAll? 'remove-circle-outline': 'checkmark-done-circle-outline' "
 							></ion-icon>
+							}
 						</div>
-
+						}
 						<div class="col-qty cell" (click)="sortToggle('QuantityPicked')">
-							{{'Picked quantity' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.QuantityPicked" [name]="sortDetail.QuantityPicked == 'QuantityPicked'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'Picked quantity' | translate}} @if (sortDetail.QuantityPicked) {
+							<ion-icon class="min-btn" [name]="sortDetail.QuantityPicked == 'QuantityPicked'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-status cell">{{'Status' | translate}}</div>
 						<!-- col transaction -->
-						<div class="col-icon cell" *ngIf="pageConfig.canEdit"></div>
-
-						<div class="col-icon cell" *ngIf="pageConfig.canEdit && pageConfig.canDelete">
-							<ion-icon
-								*ngIf="checkedPickingOrderDetails.controls.length>0"
-								(click)="delete()"
-								color="danger"
-								slot="icon-only"
-								size="large"
-								name="trash"
-								slot="start"
-							></ion-icon>
+						@if (pageConfig.canEdit) {
+						<div class="col-icon cell"></div>
+						} @if (pageConfig.canEdit && pageConfig.canDelete) {
+						<div class="col-icon cell">
+							@if (checkedPickingOrderDetails.controls.length>0) {
+							<ion-icon (click)="delete()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
+							}
 						</div>
-						<div class="col-icon cell" *ngIf="pageConfig.canEdit"></div>
+						} @if (pageConfig.canEdit) {
+						<div class="col-icon cell"></div>
+						}
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('PickingOrderDetails')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-
-					<ng-container *ngIf="!pageConfig.showSpinner">
-						<ng-container *ngFor="let c of formGroup.get('PickingOrderDetails')['controls'] ;let j = index">
-							<ng-container [formGroup]="c">
-								<div class="row" [ngClass]="{odd: j % 2 != 0, bold:c.get('ShowDetail').value}" *ngIf="c.get('Showing').value">
-									<div class="col-checkbox cell" style="text-align: center">
-										<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
-									</div>
-
-									<div class="col-id cell">
-										<ng-container *ngFor="let w of c.get('Levels').value; let k = index;"
-											><span [ngStyle]="{ 'padding-left': (10 * k) + 'px' }" class="spacing" *ngIf="k>0"></span
-										></ng-container>
-										<ion-icon
-											(click)="toggleRow(c, $event);"
-											class="min-btn clickable"
-											[name]="c.get('HasChild').value? (!c.get('ShowDetail').value? 'chevron-forward-outline':'chevron-down-outline') : ''"
-										></ion-icon>
-										{{j+1}}
-									</div>
-
-									<div class="col-name cell">
-										<div *ngIf="c.get('IDItem')?.value && (c.get('HasChild').value ||  !c.get('IDParent').value)">
-											<a [routerLink]="['/item/'+c.get('IDItem').value]" (mousedown)="$event.stopPropagation()"
-												>#{{c.get('IDItem').value}} <ion-icon name="open-outline"></ion-icon
-											></a>
-											<span [title]="c.get('ItemName')?.value"> {{c.get('ItemName').value}}</span>
-										</div>
-									</div>
-
-									<div class="col-uom cell">
-										<span *ngIf="c.get('HasChild').value ||  !c.get('IDParent').value"> {{c.get('UoMName').value}}</span>
-									</div>
-
-									<div class="col-name cell">{{c.get('LotName').value}}</div>
-									<div class="col-name cell">{{c.get('LPN').value}}</div>
-
-									<div class="col-location cell">
-										<ng-select
-											class="c-input"
-											*ngIf="c.get('_LotLPNLocationsDataSource').value"
-											[items]="c.get('_LotLPNLocationsDataSource').value"
-											formControlName="LotLPNLocation"
-											(change)="changedFromLocationID($event, c,j)"
-											bindLabel="LocationName"
-											bindValue="LotLPNLocation"
-											placeholder=""
-											appendTo="#ng-select-holder"
-											(open)="openLotLPNLocations(c)"
-										>
-											<ng-template ng-label-tmp let-item="item">
-												<span *ngIf="item.LocationName">{{ item.LocationName }} - SL: {{ item.QuantityOnHand }}</span>
-											</ng-template>
-											<ng-template ng-option-tmp let-item="item" let-search="searchTerm" let-index="index">
-												<span *ngIf="item.LocationName">{{item.LocationName}} - SL: {{item.QuantityOnHand}}</span>
-											</ng-template>
-										</ng-select>
-									</div>
-
-									<div class="col-name cell">{{c.get('ToLocationName').value}}</div>
-
-									<div class="col-qty cell">
-										<app-input-control
-											*ngIf="!c.controls.HasChild.value && c.get('FromLocationName').value"
-											[field]="{id:'Quantity', type : 'number', form : c, }"
-											(inputChange)="changeQuantity(c)"
-										></app-input-control>
-										<div *ngIf="(c.controls.HasChild.value || !c.controls.IDParent.value) &&  !c.get('FromLocationName').value">
-											{{c.get('Quantity').value}}
-										</div>
-									</div>
-
-									<!-- Nút toggle quantity -->
-									<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit && c.controls.Status.value != 'Active'"></div>
-									<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit && c.controls.Status.value == 'Active'" (click)="toggleQty(c)">
-										<ion-icon
-											*ngIf="!c.controls.HasChild.value && c.get('FromLocationName').value"
-											[color]="c.controls.QuantityPicked.value == c.controls.QuantityPicked.value ? 'danger' : 'primary'"
-											class="min-btn"
-											[name]="c.controls.Quantity.value == c.controls.QuantityPicked.value ? 'remove-circle-outline' : 'checkmark-circle-outline'"
-										></ion-icon>
-									</div>
-									<!-- End -->
-
-									<div class="col-qty cell">
-										<app-input-control
-											*ngIf="!c.controls.HasChild.value && c.controls.Status.value != 'Active' && c.get('FromLocationName').value"
-											[field]="{id:'QuantityPicked', type : 'span-number', form : c, }"
-										></app-input-control>
-										<app-input-control
-											*ngIf="!c.controls.HasChild.value && c.controls.Status.value == 'Active'&& c.get('FromLocationName').value"
-											[field]="{id:'QuantityPicked', type : 'number', form : c, }"
-											(inputChange)="calcTotalPickedQuantity(c)"
-										></app-input-control>
-										<div *ngIf="c.controls.HasChild.value">{{c.get('QuantityPicked').value}}</div>
-									</div>
-
-									<div class="col-status cell">
-										<ion-button
-											size="small"
-											*ngIf="pageConfig.canEdit && !c.controls.HasChild.value && c.controls.Status.value == 'Active' && c.controls.IDParent.value != null"
-											(click)="changeStatusDetail(c, 'Done')"
-											>Done</ion-button
-										>
-										<ion-label *ngIf="c.controls.Status.value != 'Active'">{{c.controls.Status.value}}</ion-label>
-									</div>
-
-									<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit">
-										<ion-icon
-											*ngIf="!c.controls.HasChild.value && c.controls.IDParent.value != null"
-											(click)="openTransaction(c)"
-											color="primary"
-											name="timer-outline"
-										></ion-icon>
-									</div>
-
-									<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit && pageConfig.canDelete">
-										<ion-icon
-											color="danger"
-											name="trash"
-											(click)="removeField(c,j)"
-											*ngIf="!c.controls.HasChild.value && c.controls.Status.value == 'Active' && c.controls.IDParent.value != null"
-										></ion-icon>
-									</div>
-
-									<div class="col-icon cell clickable" *ngIf="pageConfig.canEdit">
-										<ion-icon
-											*ngIf="c.controls.HasChild.value &&  c.controls.IDParent.value == null && c.controls.ShowDetail.value"
-											(click)="AddPickingOrderDetail(c)"
-											color="success"
-											name="add-outline"
-										></ion-icon>
-									</div>
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('PickingOrderDetails')['controls'] ; track c; let j = $index) {
+					<ng-container [formGroup]="c">
+						@if (c.get('Showing').value) {
+						<div class="row" [ngClass]="{odd: j % 2 != 0, bold:c.get('ShowDetail').value}">
+							<div class="col-checkbox cell" style="text-align: center">
+								<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
+							</div>
+							<div class="col-id cell">
+								@for (w of c.get('Levels').value; track w; let k = $index) { @if (k>0) {
+								<span [ngStyle]="{ 'padding-left': (10 * k) + 'px' }" class="spacing"></span>
+								} }
+								<ion-icon
+									(click)="toggleRow(c, $event);"
+									class="min-btn clickable"
+									[name]="c.get('HasChild').value? (!c.get('ShowDetail').value? 'chevron-forward-outline':'chevron-down-outline') : ''"
+								></ion-icon>
+								{{j+1}}
+							</div>
+							<div class="col-name cell">
+								@if (c.get('IDItem')?.value && (c.get('HasChild').value || !c.get('IDParent').value)) {
+								<div>
+									<a [routerLink]="['/item/'+c.get('IDItem').value]" (mousedown)="$event.stopPropagation()"
+										>#{{c.get('IDItem').value}} <ion-icon name="open-outline"></ion-icon
+									></a>
+									<span [title]="$safeNavigationMigration(c.get('ItemName')?.value)"> {{c.get('ItemName').value}}</span>
 								</div>
-							</ng-container>
-						</ng-container>
+								}
+							</div>
+							<div class="col-uom cell">
+								@if (c.get('HasChild').value || !c.get('IDParent').value) {
+								<span> {{c.get('UoMName').value}}</span>
+								}
+							</div>
+							<div class="col-name cell">{{c.get('LotName').value}}</div>
+							<div class="col-name cell">{{c.get('LPN').value}}</div>
+							<div class="col-location cell">
+								@if (c.get('_LotLPNLocationsDataSource').value) {
+								<ng-select
+									class="c-input"
+									[items]="c.get('_LotLPNLocationsDataSource').value"
+									formControlName="LotLPNLocation"
+									(change)="changedFromLocationID($event, c,j)"
+									bindLabel="LocationName"
+									bindValue="LotLPNLocation"
+									placeholder=""
+									appendTo="#ng-select-holder"
+									(open)="openLotLPNLocations(c)"
+								>
+									<ng-template ng-label-tmp let-item="item">
+										@if (item.LocationName) {
+										<span>{{ item.LocationName }} - SL: {{ item.QuantityOnHand }}</span>
+										}
+									</ng-template>
+									<ng-template ng-option-tmp let-item="item" let-search="searchTerm" let-index="index">
+										@if (item.LocationName) {
+										<span>{{item.LocationName}} - SL: {{item.QuantityOnHand}}</span>
+										}
+									</ng-template>
+								</ng-select>
+								}
+							</div>
+							<div class="col-name cell">{{c.get('ToLocationName').value}}</div>
+							<div class="col-qty cell">
+								@if (!c.controls.HasChild.value && c.get('FromLocationName').value) {
+								<app-input-control [field]="{id:'Quantity', type : 'number', form : c, }" (inputChange)="changeQuantity(c)"></app-input-control>
+								} @if ((c.controls.HasChild.value || !c.controls.IDParent.value) && !c.get('FromLocationName').value) {
+								<div>{{c.get('Quantity').value}}</div>
+								}
+							</div>
+							<!-- Nút toggle quantity -->
+							@if (pageConfig.canEdit && c.controls.Status.value != 'Active') {
+							<div class="col-icon cell clickable"></div>
+							} @if (pageConfig.canEdit && c.controls.Status.value == 'Active') {
+							<div class="col-icon cell clickable" (click)="toggleQty(c)">
+								@if (!c.controls.HasChild.value && c.get('FromLocationName').value) {
+								<ion-icon
+									[color]="c.controls.QuantityPicked.value == c.controls.QuantityPicked.value ? 'danger' : 'primary'"
+									class="min-btn"
+									[name]="c.controls.Quantity.value == c.controls.QuantityPicked.value ? 'remove-circle-outline' : 'checkmark-circle-outline'"
+								></ion-icon>
+								}
+							</div>
+							}
+							<!-- End -->
+							<div class="col-qty cell">
+								@if (!c.controls.HasChild.value && c.controls.Status.value != 'Active' && c.get('FromLocationName').value) {
+								<app-input-control [field]="{id:'QuantityPicked', type : 'span-number', form : c, }"></app-input-control>
+								} @if (!c.controls.HasChild.value && c.controls.Status.value == 'Active'&& c.get('FromLocationName').value) {
+								<app-input-control [field]="{id:'QuantityPicked', type : 'number', form : c, }" (inputChange)="calcTotalPickedQuantity(c)"></app-input-control>
+								} @if (c.controls.HasChild.value) {
+								<div>{{c.get('QuantityPicked').value}}</div>
+								}
+							</div>
+							<div class="col-status cell">
+								@if (pageConfig.canEdit && !c.controls.HasChild.value && c.controls.Status.value == 'Active' && c.controls.IDParent.value != null) {
+								<ion-button size="small" (click)="changeStatusDetail(c, 'Done')">Done</ion-button>
+								} @if (c.controls.Status.value != 'Active') {
+								<ion-label>{{c.controls.Status.value}}</ion-label>
+								}
+							</div>
+							@if (pageConfig.canEdit) {
+							<div class="col-icon cell clickable">
+								@if (!c.controls.HasChild.value && c.controls.IDParent.value != null) {
+								<ion-icon (click)="openTransaction(c)" color="primary" name="timer-outline"></ion-icon>
+								}
+							</div>
+							} @if (pageConfig.canEdit && pageConfig.canDelete) {
+							<div class="col-icon cell clickable">
+								@if (!c.controls.HasChild.value && c.controls.Status.value == 'Active' && c.controls.IDParent.value != null) {
+								<ion-icon color="danger" name="trash" (click)="removeField(c,j)"></ion-icon>
+								}
+							</div>
+							} @if (pageConfig.canEdit) {
+							<div class="col-icon cell clickable">
+								@if (c.controls.HasChild.value && c.controls.IDParent.value == null && c.controls.ShowDetail.value) {
+								<ion-icon (click)="AddPickingOrderDetail(c)" color="success" name="add-outline"></ion-icon>
+								}
+							</div>
+							}
+						</div>
+						}
 					</ng-container>
+					} }
 				</section>
 			</div>
-			<div *ngIf="segmentView == 's2'">
-				<ion-row class="hr-group" *ngIf="item.Id">
+			} @if (segmentView == 's2') {
+			<div>
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -283,7 +274,9 @@
 						<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</div>
+			}
 			<!-- Order information -->
 		</div>
 	</div>

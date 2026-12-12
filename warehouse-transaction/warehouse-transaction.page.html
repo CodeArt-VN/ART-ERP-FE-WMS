@@ -1,14 +1,18 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button title="Stock card" *ngIf="formGroup.valid && formGroup.get('IDItem').value && items?.length>0" (click)="createWarehouseCard()">
+		@if (formGroup.valid && formGroup.get('IDItem').value && items?.length>0) {
+		<ion-button title="Stock card" (click)="createWarehouseCard()">
 			{{ 'Stock card' | translate }}
 			<!-- <ion-icon slot="icon-only" name="card-outline"></ion-icon> -->
 		</ion-button>
-		<ion-button title="Rebuild stock ledger" *ngIf="formGroup.get('IDBranch').value" (click)="rebuildLedger()"> {{ 'Rebuild stock ledger' | translate }} </ion-button>
+		} @if (formGroup.get('IDBranch').value) {
+		<ion-button title="Rebuild stock ledger" (click)="rebuildLedger()"> {{ 'Rebuild stock ledger' | translate }} </ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="left scrollx" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<div class="ion-padding" style="padding-bottom: 0">
 			<app-form-control [field]="{id:'IDBranch',label:'Warehouse',type:'ng-select-warehouse',placeholder:'Select unit',form:formGroup}"></app-form-control>
 			<app-form-control
@@ -32,9 +36,11 @@
 			</ion-grid>
 		</div>
 	</ion-fab>
-	<app-page-message [itemsLength]="items?.length>0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
+	}
+	<app-page-message [itemsLength]="$safeNavigationMigration(items?.length)>0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	<div style="min-width: 300px; height: calc(100vh - 65px)">
-		<section class="table" *ngIf="items.length && pageConfig.showSpinner == false">
+		@if (items.length && pageConfig.showSpinner == false) {
+		<section class="table">
 			<div class="sticky-header">
 				<header class="bold">
 					<!-- <div class="col-checkbox cell"></div> -->
@@ -55,11 +61,11 @@
 					</div>
 					<div class="col-code cell">{{'Source' | translate}}</div>
 					<div class="col-name col-sticky cell">{{'Item' | translate}}</div>
-
 					<div class="col-number cell">{{'Quantity' | translate}}</div>
 				</header>
 				<form (submit)="refresh()" action="#">
-					<header class="filter" *ngIf="pageConfig.isShowSearch">
+					@if (pageConfig.isShowSearch) {
+					<header class="filter">
 						<div class="col-checkbox cell"></div>
 						<div class="col-date cell">
 							<input
@@ -69,7 +75,9 @@
 								[ngClass]="{ active: query.TransactionDate }"
 								type="date"
 							/>
-							<ion-icon class="min-btn" (click)="query.TransactionDate = ''; refresh()" *ngIf="query.TransactionDate" name="close-circle-outline"></ion-icon>
+							@if (query.TransactionDate) {
+							<ion-icon class="min-btn" (click)="query.TransactionDate = ''; refresh()" name="close-circle-outline"></ion-icon>
+							}
 						</div>
 						<div class="col-name col-sticky cell"></div>
 						<div class="col-code cell"></div>
@@ -80,66 +88,66 @@
 						<div class="col-number cell"></div>
 						<button mat-raised-button type="submit" style="display: none">{{'Search' | translate}}</button>
 					</header>
+					}
 				</form>
 			</div>
-
-			<ng-container *ngFor="let i of items; let j = index; trackBy: trackTransaction">
-				<div class="row" *ngIf="i._groupHeader">
-					<div class="col-name cell">
-						<ion-text color="primary">
-							<b>{{ i._groupHeader }}</b>
-						</ion-text>
-					</div>
+			@for (i of items; track trackTransaction(j, i); let j = $index) { @if (i._groupHeader) {
+			<div class="row">
+				<div class="col-name cell">
+					<ion-text color="primary">
+						<b>{{ i._groupHeader }}</b>
+					</ion-text>
 				</div>
-
-				<div class="row" [ngClass]="{ odd: j % 2 != 0, selected: i.checked }">
-					<!-- <div class="col-checkbox cell">
-            <input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
-          </div> -->
-					<div class="col-date cell">
-						{{ i.TransactionDate|date:'dd/MM/yyyy' }}
-						<small>{{ i.TransactionDate|date:'hh:mm' }}</small>
-					</div>
-
-					<div class="col-code cell">
-						{{ i.SourceType | translate }}:
-						<a [routerLink]="['/' + (i.SourceType === 'SO' ? 'sale-order' : i.SourceType === 'Receipt' ? 'receipt' : pageConfig.pageName) + '/' + i.SourceKey]">
-							<span class="show-small-inline">{{ i.SourceKey }}</span>
-						</a>
-					</div>
-
-					<div class="col-name col-sticky cell">
-						<ng-container *ngIf="i?._Item">
-							<span [title]="i._Item.Name">
-								<a [routerLink]="'/item/' + i._Item.Id" class="clickable">
-									<ion-icon color="warning" *ngIf="i._Item.IsDisabled" name="archive"></ion-icon>
-									<span *ngIf="!i._Item.IsDisabled">#</span>{{ i._Item.Id }}&nbsp;</a
-								>
-								<ion-text class="clickable"><b>{{ i._Item.Code }}</b> {{ i._Item.Name }}</ion-text>
-							</span>
-						</ng-container>
-					</div>
-
-					<!-- <div class="col-code cell">{{ i._Lot.Lottable0 }}</div>
-
-          <div class="col-code cell">
-            <span *ngIf="i._FromLocation">{{ i._FromLocation.Name }}</span>
-            <ion-icon name="arrow-forward"></ion-icon>
-            <span *ngIf="i._ToLocation">{{ i._ToLocation.Name }}</span>
-          </div>
-          <div class="col-code cell">
-            <span *ngIf="i._FromLPN">{{ i._FromLPN.Id }}</span>
-            <ion-icon name="arrow-forward"></ion-icon>
-            <span *ngIf="i._ToLPN">{{ i._ToLPN.Id }}</span>
-          </div> -->
-					<div class="col-number cell">
-						<app-format-quantity [quantity]="signedTransactionQuantity(i.TransactionType, i.Quantity)" [splitQuantityList]="i._SplitQuantity"></app-format-quantity>
-					</div>
-					<!-- <div class="col-number cell">{{ i.CubeText }}</div>
-          <div class="col-number cell">{{ i.GrossWeightText }}</div> -->
+			</div>
+			}
+			<div class="row" [ngClass]="{ odd: j % 2 != 0, selected: i.checked }">
+				<!-- <div class="col-checkbox cell">
+          <input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
+        </div> -->
+				<div class="col-date cell">
+					{{ i.TransactionDate|date:'dd/MM/yyyy' }}
+					<small>{{ i.TransactionDate|date:'hh:mm' }}</small>
 				</div>
-			</ng-container>
+				<div class="col-code cell">
+					{{ i.SourceType | translate }}:
+					<a [routerLink]="['/' + (i.SourceType === 'SO' ? 'sale-order' : i.SourceType === 'Receipt' ? 'receipt' : pageConfig.pageName) + '/' + i.SourceKey]">
+						<span class="show-small-inline">{{ i.SourceKey }}</span>
+					</a>
+				</div>
+				<div class="col-name col-sticky cell">
+					@if (i?._Item) {
+					<span [title]="i._Item.Name">
+						<a [routerLink]="'/item/' + i._Item.Id" class="clickable">
+							@if (i._Item.IsDisabled) {
+							<ion-icon color="warning" name="archive"></ion-icon>
+							} @if (!i._Item.IsDisabled) {
+							<span>#</span>
+							}{{ i._Item.Id }}&nbsp;</a
+						>
+						<ion-text class="clickable"><b>{{ i._Item.Code }}</b> {{ i._Item.Name }}</ion-text>
+					</span>
+					}
+				</div>
+				<!-- <div class="col-code cell">{{ i._Lot.Lottable0 }}</div>
+            <div class="col-code cell">
+              <span *ngIf="i._FromLocation">{{ i._FromLocation.Name }}</span>
+              <ion-icon name="arrow-forward"></ion-icon>
+              <span *ngIf="i._ToLocation">{{ i._ToLocation.Name }}</span>
+            </div>
+            <div class="col-code cell">
+              <span *ngIf="i._FromLPN">{{ i._FromLPN.Id }}</span>
+              <ion-icon name="arrow-forward"></ion-icon>
+              <span *ngIf="i._ToLPN">{{ i._ToLPN.Id }}</span>
+            </div> -->
+				<div class="col-number cell">
+					<app-format-quantity [quantity]="signedTransactionQuantity(i.TransactionType, i.Quantity)" [splitQuantityList]="i._SplitQuantity"></app-format-quantity>
+				</div>
+				<!-- <div class="col-number cell">{{ i.CubeText }}</div>
+            <div class="col-number cell">{{ i.GrossWeightText }}</div> -->
+			</div>
+			}
 		</section>
+		}
 	</div>
 	<ion-infinite-scroll color="primary" threshold="20%" (ionInfinite)="loadData($event)" [disabled]="!pageConfig.infiniteScroll || pageConfig.isEndOfData">
 		<ion-infinite-scroll-content loadingSpinner="dots"></ion-infinite-scroll-content>

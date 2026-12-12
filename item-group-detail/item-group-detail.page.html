@@ -5,7 +5,8 @@
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="item-group-detail-page" style="position: absolute; z-index: 30005"></div>
 
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner == false">
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -16,7 +17,9 @@
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{ id: 'Code', label: 'Code', type: 'text', form: formGroup }" (change)="saveChange()">
-							<small label *ngIf="item?.Id">Id: {{ item.Id }}</small>
+							@if (item?.Id) {
+							<small label>Id: {{ item.Id }}</small>
+							}
 						</app-form-control>
 						<app-form-control [field]="{ id: 'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
@@ -41,7 +44,6 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -53,9 +55,10 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
-				<div *ngIf="!id || id == '0'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
+				@if (!id || id == '0') {
+				<div>
 					<app-page-message
 						[itemsLength]="0"
 						[showSpinner]="false"
@@ -64,8 +67,8 @@
 						message="Save the group before configuring accounts"
 					></app-page-message>
 				</div>
-
-				<div *ngIf="id && id != '0'">
+				} @if (id && id != '0') {
+				<div>
 					<!-- Desktop / wide: data-table -->
 					<div class="ion-hide-lg-down">
 						<app-data-table
@@ -79,7 +82,9 @@
 						>
 							<datatable-column class="col-name" name="Company" property="CompanyName">
 								<ng-template let-i="row" datatable-cell-template>
-									<ng-container *ngFor="let w of i.levels; let k = index"><span class="spacing" *ngIf="k > 0"></span></ng-container>
+									@for (w of i.levels; track w; let k = $index) { @if (k > 0) {
+									<span class="spacing"></span>
+									} }
 									<ion-text color="primary" class="bold">{{ i.CompanyName }}</ion-text>
 								</ng-template>
 							</datatable-column>
@@ -161,12 +166,14 @@
 							</datatable-column>
 						</app-data-table>
 					</div>
-
 					<!-- Mobile: accordion + form-control -->
-					<div class="accounts-mobile ion-hide-lg-up" *ngIf="!accountsLoading">
+					@if (!accountsLoading) {
+					<div class="accounts-mobile ion-hide-lg-up">
 						<app-page-message [itemsLength]="companyAccountRows.length" [showSpinner]="false" [showImg]="false" minHeight="120px"></app-page-message>
-						<ion-accordion-group [multiple]="true" *ngIf="companyAccountRows.length">
-							<ion-accordion *ngFor="let row of companyAccountRows" [value]="'' + row.IDBranch" toggleIcon="chevron-down-outline">
+						@if (companyAccountRows.length) {
+						<ion-accordion-group [multiple]="true">
+							@for (row of companyAccountRows; track row) {
+							<ion-accordion [value]="'' + row.IDBranch" toggleIcon="chevron-down-outline">
 								<ion-item slot="header">
 									<ion-label>
 										<span class="bold">{{ row.CompanyName }}</span>
@@ -241,15 +248,20 @@
 									</form>
 								</div>
 							</ion-accordion>
+							}
 						</ion-accordion-group>
+						}
 					</div>
+					}
 				</div>
+				}
 			</div>
-
-			<div class="ion-padding" *ngIf="segmentView == 's2'">
+			} @if (segmentView == 's2') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
@@ -268,11 +280,14 @@
 								<app-form-control [field]="{ id: 'Remark', type: 'textarea', label: 'Remark', form: formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
+	}
 
 	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

@@ -33,11 +33,9 @@
 							(change)="saveChange()"
 						></app-form-control>
 
-						<app-form-control
-							*ngIf="formGroup.get('Reason').value == 'Other' && segmentView !='s2'"
-							[field]="{id:'Remark', label: 'Remark', type : 'textarea', form : formGroup }"
-							(change)="saveChange()"
-						></app-form-control>
+						@if (formGroup.get('Reason').value == 'Other' && segmentView !='s2') {
+						<app-form-control [field]="{id:'Remark', label: 'Remark', type : 'textarea', form : formGroup }" (change)="saveChange()"></app-form-control>
+						}
 					</ion-col>
 				</ion-row>
 			</form>
@@ -53,23 +51,28 @@
 						<ion-label>{{'Other information' | translate}}</ion-label>
 					</ion-segment-button>
 				</ion-segment>
-				<ion-buttons slot="end" *ngIf="segmentView=='s1'">
+				@if (segmentView=='s1') {
+				<ion-buttons slot="end">
 					<!-- <ion-button (click)="presentModal('addField')">
-                        <ion-icon slot="start" name="add"></ion-icon>
-                        {{'Add' | translate}}
-                    </ion-button>| -->
-
-					<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canExport" (click)="export()" title="{{'Export' | translate}}">
+            <ion-icon slot="start" name="add"></ion-icon>
+            {{'Add' | translate}}
+          </ion-button>| -->
+					@if (pageConfig.canExport) {
+					<ion-button class="ion-hide-sm-down" (click)="export()" title="{{'Export' | translate}}">
 						<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 					</ion-button>
-					<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canImport" (click)="onClickImport()" title="{{'Import' | translate}}">
+					} @if (pageConfig.canImport) {
+					<ion-button class="ion-hide-sm-down" (click)="onClickImport()" title="{{'Import' | translate}}">
 						<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 						<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="import($event)" />
 					</ion-button>
+					}
 				</ion-buttons>
+				}
 			</ion-toolbar>
 
-			<div class="table-contain" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="table-contain">
 				<section class="table responsive">
 					<header class="bold">
 						<div class="col-checkbox cell">
@@ -77,146 +80,139 @@
 						</div>
 						<div class="col-id cell">#</div>
 						<div class="col-name cell" (click)="sortToggle('ItemName')">
-							{{'Item name' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.ItemName" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'Item name' | translate}} @if (sortDetail.ItemName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 							<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+            name="search" color="primary"></ion-icon> -->
 						</div>
 						<div class="col-code cell" (click)="sortToggle('UoMName')">
-							{{'UoM' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.UoMName" [name]="sortDetail.ItemName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'UoM' | translate}} @if (sortDetail.UoMName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ItemName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-name cell" (click)="sortToggle('ZoneName')">
-							{{'ZoneName' | translate}} - {{'LocationName' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.ZoneName" [name]="sortDetail.ZoneName == 'ZoneName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'ZoneName' | translate}} - {{'LocationName' | translate}} @if (sortDetail.ZoneName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ZoneName == 'ZoneName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-code cell" (click)="sortToggle('Lot')">{{'Lot' | translate}}</div>
 						<div class="col-qty cell" (click)="sortToggle('LPN')">{{'LPN' | translate}}</div>
-
 						<div class="col-qty cell" (click)="sortToggle('QuantityAdjusted')">
-							{{'Adjusted' | translate}}
-							<ion-icon
-								class="min-btn"
-								*ngIf="sortDetail.QuantityAdjusted"
-								[name]="sortDetail.QuantityAdjusted == 'QuantityAdjusted'?'arrow-down': 'arrow-up'"
-							></ion-icon>
+							{{'Adjusted' | translate}} @if (sortDetail.QuantityAdjusted) {
+							<ion-icon class="min-btn" [name]="sortDetail.QuantityAdjusted == 'QuantityAdjusted'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-number cell" (click)="sortToggle('Cube')">{{'Cube' | translate}}</div>
 						<div class="col-number cell" (click)="sortToggle('GrossWeight')">{{'GrossWeight' | translate}}</div>
 						<div class="col-number cell" (click)="sortToggle('NetWeight')">{{'NetWeight' | translate}}</div>
-
-						<div class="col-icon cell" *ngIf="formGroup.get('Status').value == 'Approved'"></div>
-						<div class="col-icon cell" *ngIf="pageConfig.canEdit">
-							<ion-icon
-								*ngIf="checkAdjustmentDetails.controls.length>0"
-								(click)="delete()"
-								color="danger"
-								slot="icon-only"
-								size="large"
-								name="trash"
-								slot="start"
-							></ion-icon>
+						@if (formGroup.get('Status').value == 'Approved') {
+						<div class="col-icon cell"></div>
+						} @if (pageConfig.canEdit) {
+						<div class="col-icon cell">
+							@if (checkAdjustmentDetails.controls.length>0) {
+							<ion-icon (click)="delete()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
+							}
 						</div>
+						}
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('AdjustmentDetails')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					<ng-container *ngIf="!pageConfig.showSpinner">
-						<ng-container *ngFor="let c of formGroup.get('AdjustmentDetails')['controls'] ;let j = index">
-							<form [formGroup]="c" class="row" class="row" [ngClass]="{odd: j % 2 != 0}">
-								<div class="col-checkbox cell" style="text-align: center">
-									<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
-								</div>
-								<div class="col-id cell">{{j+1}}</div>
-								<div class="col-name cell">
-									<!-- ng-select-lotLPNLocation -->
-									<ng-select
-										class="c-input"
-										formControlName="IDItem"
-										[items]="c.controls._lotLPNLocationDataSource.value.items$ | async"
-										[typeahead]="c.controls._lotLPNLocationDataSource.value.input$"
-										[loading]="c.controls._lotLPNLocationDataSource.value.loading"
-										bindValue="IDItem"
-										(change)="changeIDItem($event,c)"
-										appendTo="#ng-select-holder"
-									>
-										<ng-template ng-label-tmp let-i="item">
-											<div *ngIf="i.Id">
-												<a
-													[ngClass]="{ 'no-check-dirty': noCheckDirty }"
-													class="clickable"
-													(click)="nav('/item/' + i.IDItem)"
-													(mousedown)="$event.stopPropagation()"
-													>#{{ i.IDItem }} <ion-icon name="open-outline"></ion-icon
-												></a>
-												&nbsp;
-												<span [title]="i.Name">
-													<b *ngIf="i._Item" (mousedown)="$event.stopPropagation()">{{ i._Item?.Code}}</b>
-													{{ i._Item?.Name}}
-												</span>
-											</div>
-										</ng-template>
-										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-											<div *ngIf="i">
-												<div>
-													<span [ngOptionHighlight]="search">{{ i._Item?.Name }}</span>
-												</div>
-												<small
-													>#<b>
-														<span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">
-															Location: {{i._Location?.Name || i.Location?.Name || i.LocationName}} | LPN: {{i._LPN?.Id || i.LPN?.Id || i.LPN }} |
-															Lot: {{i._Lot?.Lottable0 || i.Lot?.Lottable0 || i.Lottable0 || i.LotName}}
-														</span></b
-													></small
-												>
-											</div>
-										</ng-template>
-									</ng-select>
-									<!-- <app-input-control [field]="{id:'IDItem', label: 'Item', type :'ng-select-lotLPNLocation', dataSource: c.controls._lotLPNLocationDataSource.value, bindValue:'IDItem' ,clearable:true,form :c}" (inputChange)="changeIDItem($event,c)"></app-input-control> -->
-								</div>
-
-								<div class="col-code cell">{{c.get('UoMName')?.value}}</div>
-								<div class="col-name cell">{{c.get('ZoneName')?.value}} - {{c.get('LocationName')?.value}}</div>
-
-								<div class="col-code cell">{{c.get('LotName')?.value}}</div>
-
-								<div class="col-qty cell">{{c.get('LPN')?.value}}</div>
-
-								<div class="col-qty cell">
-									<app-input-control
-										[field]="{id:'QuantityAdjusted', label: 'Quantity adjusted', type :'number' ,clearable:true,form :c}"
-										(change)="saveChangeDetail(c)"
-									></app-input-control>
-								</div>
-
-								<div class="col-number cell">{{c.get('Cube')?.value}}</div>
-
-								<div class="col-number cell">{{c.get('GrossWeight')?.value}}</div>
-
-								<div class="col-number cell">{{c.get('NetWeight')?.value}}</div>
-
-								<div class="col-icon cell clickable" (click)="openTransaction(c)" *ngIf="formGroup.get('Status').value == 'Approved'">
-									<ion-icon color="primary" name="timer-outline"></ion-icon>
-								</div>
-								<div class="col-icon cell clickable" (click)="removeField(c,j)" *ngIf="pageConfig.canEdit">
-									<ion-icon color="danger" name="trash"></ion-icon>
-								</div>
-							</form>
-						</ng-container>
-						<div class="row" *ngIf="pageConfig.canEdit && formGroup.get('IDBranch').value && formGroup.get('IDStorer').value">
-							<div class="cell">
-								<ion-button fill="clear" size="small" (click)="addField({},true)">
-									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-									{{'Add product' | translate}}
-								</ion-button>
-							</div>
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('AdjustmentDetails')['controls'] ; track c; let j = $index) {
+					<form [formGroup]="c" class="row" class="row" [ngClass]="{odd: j % 2 != 0}">
+						<div class="col-checkbox cell" style="text-align: center">
+							<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
 						</div>
-					</ng-container>
+						<div class="col-id cell">{{j+1}}</div>
+						<div class="col-name cell">
+							<!-- ng-select-lotLPNLocation -->
+							<ng-select
+								class="c-input"
+								formControlName="IDItem"
+								[items]="c.controls._lotLPNLocationDataSource.value.items$ | async"
+								[typeahead]="c.controls._lotLPNLocationDataSource.value.input$"
+								[loading]="c.controls._lotLPNLocationDataSource.value.loading"
+								bindValue="IDItem"
+								(change)="changeIDItem($event,c)"
+								appendTo="#ng-select-holder"
+							>
+								<ng-template ng-label-tmp let-i="item">
+									@if (i.Id) {
+									<div>
+										<a
+											[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+											class="clickable"
+											(click)="nav('/item/' + i.IDItem)"
+											(mousedown)="$event.stopPropagation()"
+											>#{{ i.IDItem }} <ion-icon name="open-outline"></ion-icon
+										></a>
+										&nbsp;
+										<span [title]="i.Name">
+											@if (i._Item) {
+											<b (mousedown)="$event.stopPropagation()">{{ i._Item?.Code}}</b>
+											} {{ i._Item?.Name}}
+										</span>
+									</div>
+									}
+								</ng-template>
+								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+									@if (i) {
+									<div>
+										<div>
+											<span [ngOptionHighlight]="search">{{ i._Item?.Name }}</span>
+										</div>
+										<small
+											>#<b>
+												<span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">
+													Location: {{i._Location?.Name || i.Location?.Name || i.LocationName}} | LPN: {{i._LPN?.Id || i.LPN?.Id || i.LPN }} | Lot:
+													{{i._Lot?.Lottable0 || i.Lot?.Lottable0 || i.Lottable0 || i.LotName}}
+												</span></b
+											></small
+										>
+									</div>
+									}
+								</ng-template>
+							</ng-select>
+							<!-- <app-input-control [field]="{id:'IDItem', label: 'Item', type :'ng-select-lotLPNLocation', dataSource: c.controls._lotLPNLocationDataSource.value, bindValue:'IDItem' ,clearable:true,form :c}" (inputChange)="changeIDItem($event,c)"></app-input-control> -->
+						</div>
+						<div class="col-code cell">{{c.get('UoMName')?.value}}</div>
+						<div class="col-name cell">{{c.get('ZoneName')?.value}} - {{c.get('LocationName')?.value}}</div>
+						<div class="col-code cell">{{c.get('LotName')?.value}}</div>
+						<div class="col-qty cell">{{c.get('LPN')?.value}}</div>
+						<div class="col-qty cell">
+							<app-input-control
+								[field]="{id:'QuantityAdjusted', label: 'Quantity adjusted', type :'number' ,clearable:true,form :c}"
+								(change)="saveChangeDetail(c)"
+							></app-input-control>
+						</div>
+						<div class="col-number cell">{{c.get('Cube')?.value}}</div>
+						<div class="col-number cell">{{c.get('GrossWeight')?.value}}</div>
+						<div class="col-number cell">{{c.get('NetWeight')?.value}}</div>
+						@if (formGroup.get('Status').value == 'Approved') {
+						<div class="col-icon cell clickable" (click)="openTransaction(c)">
+							<ion-icon color="primary" name="timer-outline"></ion-icon>
+						</div>
+						} @if (pageConfig.canEdit) {
+						<div class="col-icon cell clickable" (click)="removeField(c,j)">
+							<ion-icon color="danger" name="trash"></ion-icon>
+						</div>
+						}
+					</form>
+					} @if (pageConfig.canEdit && formGroup.get('IDBranch').value && formGroup.get('IDStorer').value) {
+					<div class="row">
+						<div class="cell">
+							<ion-button fill="clear" size="small" (click)="addField({},true)">
+								<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+								{{'Add product' | translate}}
+							</ion-button>
+						</div>
+					</div>
+					} }
 				</section>
 			</div>
-			<div *ngIf="segmentView == 's2'">
-				<ion-row class="hr-group" *ngIf="item.Id">
+			} @if (segmentView == 's2') {
+			<div>
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -233,7 +229,9 @@
 						<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</div>
+			}
 			<!-- Order information -->
 		</div>
 	</div>

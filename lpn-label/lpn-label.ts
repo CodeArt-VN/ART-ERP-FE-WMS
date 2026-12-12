@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -22,6 +22,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-lpn-label',
 	templateUrl: 'lpn-label.page.html',
 	styleUrls: ['lpn-label.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class LPNLabelPage extends PageBase {

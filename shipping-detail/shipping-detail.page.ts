@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -23,6 +23,7 @@ import { TransactionModalPage } from '../transaction-modal/transaction-modal.pag
 	selector: 'app-shipping-detail',
 	templateUrl: 'shipping-detail.page.html',
 	styleUrls: ['shipping-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ShippingDetailPage extends PageBase {
@@ -283,7 +284,7 @@ export class ShippingDetailPage extends PageBase {
 		} else {
 			let groups = <FormArray>this.formGroup.controls.ShippingDetails;
 			let obj = [];
-			groups.controls.forEach((group: FormGroup) => {
+			groups.controls.forEach((group: any) => {
 				const currentStatus = group.get('Status').value;
 				if (currentStatus == 'Active') {
 					if (this.item._IsShippedAll) {

@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
@@ -11,6 +11,7 @@ import { WMS_LotLPNLocationProvider, WMS_StorerProvider } from 'src/app/services
 	selector: 'app-warehouse-item-location-lot-lpn',
 	templateUrl: './warehouse-item-location-lot-lpn.component.html',
 	styleUrls: ['./warehouse-item-location-lot-lpn.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class WarehouseItemLocationLotLpnComponent extends PageBase {

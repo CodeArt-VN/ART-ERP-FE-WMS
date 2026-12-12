@@ -20,39 +20,34 @@
 				</ion-content>
 			</ng-template>
 		</ion-popover>
-		<ion-button tollbarSelected
-			class="clickable"
-			title="{{'Copy' | translate}}"
-			(click)="presentCopyPopover($event)"
-			*ngIf=" (pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice)"
-		>
+		@if ( (pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice)) {
+		<ion-button tollbarSelected class="clickable" title="{{'Copy' | translate}}" (click)="presentCopyPopover($event)">
 			<ion-icon slot="icon-only" name="copy-outline"></ion-icon>
 		</ion-button>
+		}
 		<ion-popover #copyPopover tollbarSelected [isOpen]="isOpenCopyPopover" (didDismiss)="isOpenCopyPopover = false" [dismissOnSelect]="true">
 			<ng-template>
 				<ion-content scroll-y="false">
 					<ion-list lines="none">
-						<ion-item
-							title="{{'Copy to A/P invoice' | translate}}"
-							*ngIf="pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice"
-							[button]="true"
-							[detail]="false"
-							(click)="createInvoice()"
-						>
+						@if (pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice) {
+						<ion-item title="{{'Copy to A/P invoice' | translate}}" [button]="true" [detail]="false" (click)="createInvoice()">
 							<ion-icon slot="start" name="receipt-outline"></ion-icon>
 							<ion-label>{{'Copy to A/P invoice' | translate}}</ion-label>
 						</ion-item>
+						}
 					</ion-list>
 				</ion-content>
 			</ng-template>
 		</ion-popover>
-		<ion-button tollbarSelected title="Goods receipt" *ngIf="pageConfig.ShowReceive" (click)="submitReceipt()">
+		@if (pageConfig.ShowReceive) {
+		<ion-button tollbarSelected title="Goods receipt" (click)="submitReceipt()">
 			<ion-icon color="success" slot="icon-only" name="bag-check-outline"></ion-icon>
 		</ion-button>
-
-		<ion-button tollbarSelected title="Delivering" *ngIf="pageConfig.canDelivery && pageConfig.ShowDelivery" (click)="deliveryReceipt()">
+		} @if (pageConfig.canDelivery && pageConfig.ShowDelivery) {
+		<ion-button tollbarSelected title="Delivering" (click)="deliveryReceipt()">
 			<ion-icon slot="icon-only" name="shipping-fast"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
@@ -81,13 +76,9 @@
 			<ng-template let-i="row" datatable-cell-template>
 				<span class="bar-holder">
 					<ion-text class="bar-title" [color]="i.StatusColor">{{i.StatusText}}</ion-text>
-					<span
-						class="bar"
-						[ngClass]="{active: s.Code==i.Status}"
-						[ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}"
-						*ngFor="let s of statusList"
-						[title]="s.Name"
-					></span>
+					@for (s of statusList; track s) {
+					<span class="bar" [ngClass]="{active: s.Code==i.Status}" [ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}" [title]="s.Name"></span>
+					}
 				</span>
 			</ng-template>
 		</datatable-column>
@@ -99,28 +90,34 @@
 		</datatable-column>
 
 		<datatable-column class="col-date" name="Expected date" property="ExpectedReceiptDate" filterControlType="date">
-			<ng-template let-i="row" datatable-cell-template>
-				{{i.ExpectedReceiptDate | date:'dd/MM/yy HH:mm'}}
-			</ng-template>
+			<ng-template let-i="row" datatable-cell-template> {{i.ExpectedReceiptDate | date:'dd/MM/yy HH:mm'}} </ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-date col-estReceivingDate" name="Receipt date" property="ReceiptedDate" filterControlType="date">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="i.ReceiptedDateText">{{i.ReceiptedDateText}}</span>
+				@if (i.ReceiptedDateText) {
+				<span>{{i.ReceiptedDateText}}</span>
+				}
 			</ng-template>
 		</datatable-column>
 
-		<datatable-column class="col-name" name="Delivery truck" property="VehicleNumber" ></datatable-column>
+		<datatable-column class="col-name" name="Delivery truck" property="VehicleNumber"></datatable-column>
 
 		<datatable-column class="col-status col-ImportStatus" name="Classification" property="Type" filterControlType="ng-select" [filterDataSource]="typeList">
 			<ng-template let-i="row" datatable-cell-template>
-				<span>{{i.TypeText}} <small *ngIf="i.IDPurchaseOrder">{{i.IDPurchaseOrder}}</small></span>
+				<span
+					>{{i.TypeText}} @if (i.IDPurchaseOrder) {
+					<small>{{i.IDPurchaseOrder}}</small>
+					}</span
+				>
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-id" name="IDPO" property="IDPurchaseOrder">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="i.IDPurchaseOrder">{{i.IDPurchaseOrder}}</span>
+				@if (i.IDPurchaseOrder) {
+				<span>{{i.IDPurchaseOrder}}</span>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>

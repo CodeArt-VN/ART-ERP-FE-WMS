@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
@@ -14,6 +14,7 @@ import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.ser
 	selector: 'app-goods-receiving',
 	templateUrl: 'goods-receiving.page.html',
 	styleUrls: ['goods-receiving.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class GoodsReceivingPage extends PageBase {

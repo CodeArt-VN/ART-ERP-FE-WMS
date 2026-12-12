@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { PageBase } from 'src/app/page-base';
@@ -22,6 +22,7 @@ import { isShipmentReturnReceipt } from './receipt-detail.util';
 	selector: 'app-receipt-detail',
 	templateUrl: './receipt-detail.page.html',
 	styleUrls: ['./receipt-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReceiptDetailPage extends PageBase {
@@ -118,7 +119,7 @@ export class ReceiptDetailPage extends PageBase {
 				});
 			}
 
-			if (!(this.item.Status == 'New' || this.item.Status == 'Delivering' ||this.item.Status == 'Palletized')) {
+			if (!(this.item.Status == 'New' || this.item.Status == 'Delivering' || this.item.Status == 'Palletized')) {
 				this.pageConfig.canEdit = false;
 			}
 		}
@@ -487,18 +488,19 @@ export class ReceiptDetailPage extends PageBase {
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
 							if (this.submitAttempt == false) {
-							this.submitAttempt = true;
+								this.submitAttempt = true;
 
-							let postDTO = { Ids: [this.formGroup.get('Id').value] };
+								let postDTO = { Ids: [this.formGroup.get('Id').value] };
 
-							this.loadingController
-								.create({
-									cssClass: 'my-custom-class',
-									message: 'Please wait for a few moments',
-								})
-								.then((loading) => {
-									loading.present();
-								this.pageProvider.receiveReceipt(postDTO)
+								this.loadingController
+									.create({
+										cssClass: 'my-custom-class',
+										message: 'Please wait for a few moments',
+									})
+									.then((loading) => {
+										loading.present();
+										this.pageProvider
+											.receiveReceipt(postDTO)
 											.then((savedItem: any) => {
 												if (publishEventCode) {
 													this.env.publishEvent({
@@ -541,7 +543,8 @@ export class ReceiptDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider.importDetail(event.target.files[0], this.id)
+			this.pageProvider
+				.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();
@@ -599,10 +602,9 @@ export class ReceiptDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider
-					.createInvoice({
-						Ids: [this.item.Id],
-					})
+				this.pageProvider.createInvoice({
+					Ids: [this.item.Id],
+				})
 			)
 			.then((resp: any) => {
 				this.env
@@ -623,17 +625,15 @@ export class ReceiptDetailPage extends PageBase {
 
 	deliveryReceipt() {
 		let ids = [this.formGroup.get('Id').value];
-		this.pageProvider
-			.changeStatus({ Ids: ids, Status: 'Delivering' })
-			.then((resp) => {
-				this.env.showMessage('Status changed successfully', 'success');
-				this.refresh();
-			});
+		this.pageProvider.changeStatus({ Ids: ids, Status: 'Delivering' }).then((resp) => {
+			this.env.showMessage('Status changed successfully', 'success');
+			this.refresh();
+		});
 	}
-		isOpenCopyPopover: boolean = false;
-		@ViewChild('copyPopover') copyPopover!: HTMLIonPopoverElement;
-		presentCopyPopover(e) {
-			this.copyPopover.event = e;
-			this.isOpenCopyPopover = !this.isOpenCopyPopover;
-		}
+	isOpenCopyPopover: boolean = false;
+	@ViewChild('copyPopover') copyPopover!: HTMLIonPopoverElement;
+	presentCopyPopover(e) {
+		this.copyPopover.event = e;
+		this.isOpenCopyPopover = !this.isOpenCopyPopover;
+	}
 }

@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -20,6 +20,7 @@ import { WMS_PeriodCategoryService } from '../.services/wms-period-category.serv
 	selector: 'app-warehouse-item-balance',
 	templateUrl: 'warehouse-item-balance.page.html',
 	styleUrls: ['warehouse-item-balance.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class WareHouseItemBalancePage extends PageBase {
@@ -69,19 +70,16 @@ export class WareHouseItemBalancePage extends PageBase {
 			})
 		);
 		const token = ++this.storerToken;
-		Promise.all([
-			this.contactProvider.read({ IsStorer: true }).catch(() => ({ data: [] })),
-			this.storerService
-				.byBranch({})
-				.catch(() => null),
-		]).then(([resp, storer]: any[]) => {
-			if (token !== this.storerToken) return;
-			this.storerList = resp?.data || [];
-			const id = storerIdFromBranch(storer);
-			if (id) this.ensureStorerOption(storer);
-			this.formGroup.controls.IDStorer.setValue(id || null);
-			super.loadedData(event);
-		});
+		Promise.all([this.contactProvider.read({ IsStorer: true }).catch(() => ({ data: [] })), this.storerService.byBranch({}).catch(() => null)]).then(
+			([resp, storer]: any[]) => {
+				if (token !== this.storerToken) return;
+				this.storerList = resp?.data || [];
+				const id = storerIdFromBranch(storer);
+				if (id) this.ensureStorerOption(storer);
+				this.formGroup.controls.IDStorer.setValue(id || null);
+				super.loadedData(event);
+			}
+		);
 	}
 
 	loadData(event?: any): void {
@@ -140,25 +138,23 @@ export class WareHouseItemBalancePage extends PageBase {
 	}
 	loadCategories() {
 		//Change warehouse
-		this.periodCategoryService
-			.getNearestPeriodCategory({ IDBranch: this.formGroup.controls.IDBranch.value })
-			.then((resp: any) => {
-				this.periodCategoryList = [...resp];
-				if (this.periodCategoryList.length > 0) {
-					//Find the current period category based on the current date and PostingDateFrom and PostingDateTo
-					const currentDate = new Date();
-					const currentPeriodCategory = this.periodCategoryList.find((pc) => {
-						const postingDateFrom = new Date(pc.PostingDateFrom);
-						const postingDateTo = new Date(pc.PostingDateTo);
-						return currentDate >= postingDateFrom && currentDate <= postingDateTo;
-					});
-					if (currentPeriodCategory) {
-						this.formGroup.controls.IDPeriodCategory.setValue(currentPeriodCategory.Id);
-					}
-
-					this.onChangePeriodCategory();
+		this.periodCategoryService.getNearestPeriodCategory({ IDBranch: this.formGroup.controls.IDBranch.value }).then((resp: any) => {
+			this.periodCategoryList = [...resp];
+			if (this.periodCategoryList.length > 0) {
+				//Find the current period category based on the current date and PostingDateFrom and PostingDateTo
+				const currentDate = new Date();
+				const currentPeriodCategory = this.periodCategoryList.find((pc) => {
+					const postingDateFrom = new Date(pc.PostingDateFrom);
+					const postingDateTo = new Date(pc.PostingDateTo);
+					return currentDate >= postingDateFrom && currentDate <= postingDateTo;
+				});
+				if (currentPeriodCategory) {
+					this.formGroup.controls.IDPeriodCategory.setValue(currentPeriodCategory.Id);
 				}
-			});
+
+				this.onChangePeriodCategory();
+			}
+		});
 	}
 
 	onChangePeriodCategory() {
@@ -219,7 +215,7 @@ export class WareHouseItemBalancePage extends PageBase {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					Keyword: term
+					Keyword: term,
 				});
 			}),
 			Id: new FormControl({ value: row.Id, disabled: true }),

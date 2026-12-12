@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -15,6 +15,7 @@ import { CopyFromPurchaseOrderToReceiptModalPage } from '../../PURCHASE/copy-fro
 	selector: 'app-receipt',
 	templateUrl: 'receipt.page.html',
 	styleUrls: ['receipt.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReceiptPage extends PageBase {
@@ -128,20 +129,20 @@ export class ReceiptPage extends PageBase {
 							handler: () => {
 								let publishEventCode = this.pageConfig.pageName;
 								if (this.submitAttempt == false) {
-								this.submitAttempt = true;
+									this.submitAttempt = true;
 
-								let postDTO = { Ids: [] };
-								postDTO.Ids = this.selectedItems.map((e) => e.Id);
+									let postDTO = { Ids: [] };
+									postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-								this.loadingController
-									.create({
-										cssClass: 'my-custom-class',
-										message: 'Please wait for a few moments',
-									})
-									.then((loading) => {
-										loading.present();
-										this.pageProvider
-											.receiveReceipt(postDTO)
+									this.loadingController
+										.create({
+											cssClass: 'my-custom-class',
+											message: 'Please wait for a few moments',
+										})
+										.then((loading) => {
+											loading.present();
+											this.pageProvider
+												.receiveReceipt(postDTO)
 												.then((savedItem: any) => {
 													if (publishEventCode) {
 														this.env.publishEvent({
@@ -252,7 +253,7 @@ export class ReceiptPage extends PageBase {
 
 	async createInvoice() {
 		this.env
-			.actionConfirm('createinvoice', this.selectedItems.length, this.item?.Name,this.pageConfig.pageTitle, () =>
+			.actionConfirm('createinvoice', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
 				this.pageProvider.createInvoiceMms({
 					Ids: this.selectedItems.map((d) => d.Id),
 				})
@@ -299,12 +300,10 @@ export class ReceiptPage extends PageBase {
 
 	deliveryReceipt() {
 		let ids = this.selectedItems.map((x) => x.Id);
-		this.pageProvider
-			.changeStatusMms({ Ids: ids, Status: 'Delivering' })
-			.then((resp) => {
-				this.env.showMessage('Status changed successfully', 'success');
-				this.refresh();
-			});
+		this.pageProvider.changeStatusMms({ Ids: ids, Status: 'Delivering' }).then((resp) => {
+			this.env.showMessage('Status changed successfully', 'success');
+			this.refresh();
+		});
 	}
 
 	copyToReceipt(id) {
@@ -396,7 +395,7 @@ export class ReceiptPage extends PageBase {
 		this.addNewPopover.event = e;
 		this.isOpenAddNewPopover = !this.isOpenAddNewPopover;
 	}
-	
+
 	isOpenCopyPopover: boolean = false;
 	@ViewChild('copyPopover') copyPopover!: HTMLIonPopoverElement;
 	presentCopyPopover(e) {

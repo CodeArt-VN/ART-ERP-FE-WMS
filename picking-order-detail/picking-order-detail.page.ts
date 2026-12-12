@@ -1,14 +1,8 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import {
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	WMS_ItemProvider,
-	WMS_OutboundOrderDetailProvider,
-	WMS_PickingDetailProvider,
-} from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, WMS_ItemProvider, WMS_OutboundOrderDetailProvider, WMS_PickingDetailProvider } from 'src/app/services/static/services.service';
 import { WMS_PickingService } from '../.services/wms-picking.service';
 import { Location } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -21,6 +15,7 @@ import { TransactionModalPage } from '../transaction-modal/transaction-modal.pag
 	selector: 'app-picking-order-detail',
 	templateUrl: 'picking-order-detail.page.html',
 	styleUrls: ['picking-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PickingOrderDetailPage extends PageBase {
@@ -117,31 +112,29 @@ export class PickingOrderDetailPage extends PageBase {
 			IDOutboundOrder: this.item.IDOutboundOrder,
 			IDParent_ne_Null: true,
 		};
-		this.pageProvider
-			.getPickingDetailsGroupByItem(queryOutbound)
-			.then((listOutboundDetail: any) => {
-				if (listOutboundDetail != null && listOutboundDetail.length > 0) {
-					const pickingOrdertDetailsArray = this.formGroup.get('PickingOrderDetails') as FormArray;
-					pickingOrdertDetailsArray.clear();
-					let outboundDetails = listOutboundDetail;
-					let pickingDetails = this.item.PickingDetails;
-					pickingDetails?.forEach((s) => {
-						let parent = outboundDetails.find((d) => d.IDItem == s.IDItem && d.IDUoM == s.IDUoM);
-						if (parent) {
-							if (!parent.Id) {
-								parent.Id = Math.floor(Math.random() * (10000000 - 10000 + 1)) + 10000000000;
-							}
-							s.IDParent = parent.Id;
+		this.pageProvider.getPickingDetailsGroupByItem(queryOutbound).then((listOutboundDetail: any) => {
+			if (listOutboundDetail != null && listOutboundDetail.length > 0) {
+				const pickingOrdertDetailsArray = this.formGroup.get('PickingOrderDetails') as FormArray;
+				pickingOrdertDetailsArray.clear();
+				let outboundDetails = listOutboundDetail;
+				let pickingDetails = this.item.PickingDetails;
+				pickingDetails?.forEach((s) => {
+					let parent = outboundDetails.find((d) => d.IDItem == s.IDItem && d.IDUoM == s.IDUoM);
+					if (parent) {
+						if (!parent.Id) {
+							parent.Id = Math.floor(Math.random() * (10000000 - 10000 + 1)) + 10000000000;
 						}
-					});
-					let list = [...outboundDetails, ...pickingDetails];
-					this.buildFlatTree(list, this.item.PickingOrderDetails, false).then((resp: any) => {
-						this.item.PickingOrderDetails = resp;
-						this.patchFieldsValue();
-						this.calcAllTotalPickedQuantity();
-					});
-				}
-			});
+						s.IDParent = parent.Id;
+					}
+				});
+				let list = [...outboundDetails, ...pickingDetails];
+				this.buildFlatTree(list, this.item.PickingOrderDetails, false).then((resp: any) => {
+					this.item.PickingOrderDetails = resp;
+					this.patchFieldsValue();
+					this.calcAllTotalPickedQuantity();
+				});
+			}
+		});
 		if (this.item.Status == 'Closed') {
 			this.pageConfig.canEdit = false;
 		}
@@ -256,7 +249,7 @@ export class PickingOrderDetailPage extends PageBase {
 		} else {
 			let groups = <FormArray>this.formGroup.controls.PickingOrderDetails;
 			let obj = [];
-			groups.controls.forEach((group: FormGroup) => {
+			groups.controls.forEach((group: any) => {
 				const currentStatus = group.get('Status').value;
 				if (currentStatus == 'Active') {
 					if (this.item._IsPickedAll) {
@@ -499,26 +492,24 @@ export class PickingOrderDetailPage extends PageBase {
 	}
 
 	updatePickingDetail(data) {
-		this.pageProvider
-			.updatePickingDetail(data)
-			.then((result: any) => {
-				if (result) {
-					let listId = data.filter((f) => f.Id).map((e) => e.Id);
-					let index = data.find((f) => !f.Id);
-					if (index && index.indexGroup) {
-						let itemAdd = result.find((f) => !listId.includes(f.Id));
-						if (itemAdd) {
-							let groups = <FormArray>this.formGroup.controls.PickingOrderDetails;
-							let item: any = groups.controls[index.indexGroup];
-							item.controls.Id.setValue(itemAdd.Id);
-							item.controls.Id.markAsDirty();
-						}
+		this.pageProvider.updatePickingDetail(data).then((result: any) => {
+			if (result) {
+				let listId = data.filter((f) => f.Id).map((e) => e.Id);
+				let index = data.find((f) => !f.Id);
+				if (index && index.indexGroup) {
+					let itemAdd = result.find((f) => !listId.includes(f.Id));
+					if (itemAdd) {
+						let groups = <FormArray>this.formGroup.controls.PickingOrderDetails;
+						let item: any = groups.controls[index.indexGroup];
+						item.controls.Id.setValue(itemAdd.Id);
+						item.controls.Id.markAsDirty();
 					}
-					this.env.showMessage('Saved', 'success');
-				} else {
-					this.env.showMessage('Cannot save, please try again', 'danger');
 				}
-			});
+				this.env.showMessage('Saved', 'success');
+			} else {
+				this.env.showMessage('Cannot save, please try again', 'danger');
+			}
+		});
 	}
 
 	async openTransaction(fg) {
@@ -596,11 +587,9 @@ export class PickingOrderDetailPage extends PageBase {
 		let groups = <FormArray>this.formGroup.controls.PickingOrderDetails;
 		if (itemToDelete.Id) {
 			this.env.showPrompt('Are you sure you want to delete?', null, 'Delete 1 row').then((_) => {
-				this.env
-					.showLoading('Please wait for a few moments', this.pageProvider.deleteDetails({ Id: itemToDelete.Id }))
-					.then((_) => {
-						groups.removeAt(j);
-					});
+				this.env.showLoading('Please wait for a few moments', this.pageProvider.deleteDetails({ Id: itemToDelete.Id })).then((_) => {
+					groups.removeAt(j);
+				});
 			});
 		} else {
 			groups.removeAt(j);
@@ -617,10 +606,7 @@ export class PickingOrderDetailPage extends PageBase {
 				})
 				.then((_) => {
 					this.env
-						.showLoading(
-							'Please wait for a few moments',
-							this.pageProvider.deleteDetails({ Id: itemsToDelete.map((d) => d.Id) })
-						)
+						.showLoading('Please wait for a few moments', this.pageProvider.deleteDetails({ Id: itemsToDelete.map((d) => d.Id) }))
 						.then((_) => {
 							this.removeSelectedItems();
 							this.env.showMessage('erp.app.app-component.page-bage.delete-complete', 'success');

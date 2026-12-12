@@ -1,20 +1,23 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
 		<ion-toolbar>
-			<ion-button (click)="printQRCode()" class="ion-hide-sm-down" *ngIf="selectedItems.length>0" title="{{'Print QR code' | translate}}">
+			@if (selectedItems.length>0) {
+			<ion-button (click)="printQRCode()" class="ion-hide-sm-down" title="{{'Print QR code' | translate}}">
 				<ion-icon name="qr-code-outline"></ion-icon>
 			</ion-button>
-			<ion-button (click)="presentModal()" *ngIf="selectedItems?.length>0 && isShowCreateShipping">
+			} @if (selectedItems?.length>0 && isShowCreateShipping) {
+			<ion-button (click)="presentModal()">
 				<ion-icon slot="start" name="truck"></ion-icon>
 			</ion-button>
+			}
 		</ion-toolbar>
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
+	@if (items) {
 	<app-data-table
 		class="box-shadow responsive padding-number-right"
-		*ngIf="items"
 		[rows]="items"
 		[(selectedRows)]="selectedItems"
 		(selectedRowsChange)="showCommandBySelectedRows($event)"
@@ -38,10 +41,11 @@
 		</datatable-column>
 		<datatable-column class="col-name" name="Warehouse" property="WarehouseName">
 			<ng-template let-i="row" datatable-cell-template>
-				{{i.WarehouseName}}
-				<small class="address" *ngIf="i.WarehouseCode">
+				{{i.WarehouseName}} @if (i.WarehouseCode) {
+				<small class="address">
 					<ion-text color="dark">{{i.WarehouseCode}}</ion-text>
 				</small>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-name" name="Tag" property="_Tag">
@@ -53,13 +57,13 @@
 		<datatable-column class="col-date" filterControlType="date" name="Packaged date" property="PackagedDate">
 			<ng-template let-i="row" datatable-cell-template> {{i.PackagedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 		</datatable-column>
-
 		<datatable-column class="col-status" name="Status" property="Status">
 			<ng-template let-i="row" datatable-cell-template>
-				<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+				<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 			</ng-template>
 		</datatable-column>
 	</app-data-table>
+	}
 
 	<ion-modal [isOpen]="isModalOpen" (willDismiss)="dismissModal()">
 		<ng-template>
@@ -75,26 +79,20 @@
 			</ion-header>
 
 			<ion-content class="ion-padding" [fullscreen]="true" appScrollbarTheme>
-				<app-data-table
-					class="box-shadow responsive padding-number-right"
-					*ngIf="vehicleList"
-					[rows]="vehicleList"
-					[(selectedRows)]="selectedVehicles"
-					[showSpinner]="pageConfig.showSpinner"
-				>
+				@if (vehicleList) {
+				<app-data-table class="box-shadow responsive padding-number-right" [rows]="vehicleList" [(selectedRows)]="selectedVehicles" [showSpinner]="pageConfig.showSpinner">
 					<datatable-column [checkbox]="true"></datatable-column>
 					<datatable-column class="col-id" name="Id" property="Id">
 						<!-- <ng-template let-i="row" datatable-cell-template>
-				  <a [routerLink]="['/packing-order/'+i.Id]">{{i.Id}}</a>
-				</ng-template> -->
+              <a [routerLink]="['/packing-order/'+i.Id]">{{i.Id}}</a>
+            </ng-template> -->
 					</datatable-column>
 					<datatable-column class="col-name" name="Truck" property="Name"> </datatable-column>
-
 					<datatable-column class="col-name" name="Shipper name" property="ShipperName"> </datatable-column>
-
 					<datatable-column class="col-number" name="Volumn" property="VolumeRecommend"> </datatable-column>
 					<datatable-column class="col-number" name="Weight" property="WeightRecommend"> </datatable-column>
 				</app-data-table>
+				}
 			</ion-content>
 
 			<ion-footer [translucent]="true" collapse="fade">

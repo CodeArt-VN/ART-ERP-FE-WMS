@@ -3,41 +3,54 @@
 </ion-header>
 
 <ion-content appScrollbarTheme class="scrollx" [fullscreen]="true">
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature ion-padding" vertical="top" horizontal="end" slot="fixed">
-		<div *ngIf="pageConfig.canImportItemInVendor">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature ion-padding" vertical="top" horizontal="end" slot="fixed">
+		@if (pageConfig.canImportItemInVendor) {
+		<div>
 			<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="importItemInVendor()"> {{'Import item theo NCC' | translate}}</ion-button>
 			<ion-button color="primary" expand="block" fill="clear" [href]="linkVendorTemplate"> {{'Download file template' | translate}}</ion-button>
 			<!-- shape="round" -->
 			<input class="hide-all" #importfile2 type="file" accept=".xlsx" (change)="uploadItemInVendor($event)" />
 		</div>
+		}
 	</ion-fab>
+	}
 
 	<section class="table responsive no-padding-right">
 		<header class="bold">
 			<div class="col-checkbox cell"></div>
 			<div class="col-id cell" (click)="sortToggle('Id')">
-				{{'Id' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Id" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Id" name="search" color="primary"></ion-icon>
+				{{'Id' | translate}} @if (sort.Id) {
+				<ion-icon class="min-btn" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Id) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-name cell" (click)="sortToggle('Name')">
-				{{'Product name' | translate}} {{query.IsDisabled ? " {{'(operation discontinued)' | translate}}": ""}}
-				<ion-icon class="min-btn" *ngIf="sort.Name" [name]="sort.Name == 'Name'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Keyword" name="search" color="primary"></ion-icon>
+				{{'Product name' | translate}} {{query.IsDisabled ? " {{'(operation discontinued)' | translate}}": ""}} @if (sort.Name) {
+				<ion-icon class="min-btn" [name]="sort.Name == 'Name'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Keyword) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-remark cell" (click)="sortToggle('IDItemGroup')">
-				{{'Product group' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.IDItemGroup" [name]="sort.IDItemGroup == 'IDItemGroup'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.IDItemGroup" name="search" color="primary"></ion-icon>
+				{{'Product group' | translate}} @if (sort.IDItemGroup) {
+				<ion-icon class="min-btn" [name]="sort.IDItemGroup == 'IDItemGroup'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.IDItemGroup) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell" (click)="sortToggle('Code')">
-				{{'Product code' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Code" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Code" name="search" color="primary"></ion-icon>
+				{{'Product code' | translate}} @if (sort.Code) {
+				<ion-icon class="min-btn" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Code) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 		</header>
 		<form (submit)="refresh()" action="#">
-			<header class="filter" *ngIf="pageConfig.isShowSearch">
+			@if (pageConfig.isShowSearch) {
+			<header class="filter">
 				<div class="col-checkbox cell"></div>
 				<div class="col-id cell">
 					<input
@@ -48,7 +61,9 @@
 						[ngClass]="{active: query.Id}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" *ngIf="query.Id" name="close-circle-outline"></ion-icon>
+					@if (query.Id) {
+					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-name cell">
 					<input
@@ -59,7 +74,9 @@
 						[ngClass]="{active: query.Keyword}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.Keyword=''; refresh()" *ngIf="query.Keyword" name="close-circle-outline"></ion-icon>
+					@if (query.Keyword) {
+					<ion-icon class="min-btn" (click)="query.Keyword=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-remark cell">
 					<select
@@ -70,9 +87,13 @@
 						[ngClass]="{active: query.IDItemGroup}"
 					>
 						<option [value]="''">{{'All' | translate}}</option>
-						<option [disabled]="t.Flag" *ngFor="let t of itemGroupList" [value]="t.Query">{{t.NamePadding}}</option>
+						@for (t of itemGroupList; track t) {
+						<option [disabled]="t.Flag" [value]="t.Query">{{t.NamePadding}}</option>
+						}
 					</select>
-					<ion-icon class="min-btn" (click)="query.IDItemGroup=''; refresh()" *ngIf="query.IDItemGroup" name="close-circle-outline"></ion-icon>
+					@if (query.IDItemGroup) {
+					<ion-icon class="min-btn" (click)="query.IDItemGroup=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -83,15 +104,19 @@
 						[ngClass]="{active: query.Code}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" *ngIf="query.Code" name="close-circle-outline"></ion-icon>
+					@if (query.Code) {
+					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<button mat-raised-button type="submit" style="display: none">{{'Search' | translate}}</button>
 			</header>
+			}
 		</form>
 
 		<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
-		<div *ngFor="let i of items; let j = index;" class="row" [ngClass]="{odd: j % 2 != 0}">
+		@for (i of items; track i; let j = $index) {
+		<div class="row" [ngClass]="{odd: j % 2 != 0}">
 			<div class="col-checkbox cell">
 				<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 			</div>
@@ -102,9 +127,12 @@
 			<div (click)="showItem(i)" class="col-name cell">{{i.Name}}</div>
 			<div class="col-remark cell">{{i.ItemGroup}}</div>
 			<div class="col-code cell">
-				<span *ngIf="i.Code">{{i.Code}}</span>
+				@if (i.Code) {
+				<span>{{i.Code}}</span>
+				}
 			</div>
 		</div>
+		}
 	</section>
 
 	<ion-infinite-scroll color="primary" threshold="20%" (ionInfinite)="loadData($event)" [disabled]="!pageConfig.infiniteScroll || pageConfig.isEndOfData">

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -22,6 +22,7 @@ import { WMS_ReceiptService } from '../.services/wms-receipt.service';
 	selector: 'app-goods-receiving-detail',
 	templateUrl: './goods-receiving-detail.page.html',
 	styleUrls: ['./goods-receiving-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class GoodReceivingDetailPage extends PageBase {
@@ -84,7 +85,6 @@ export class GoodReceivingDetailPage extends PageBase {
 			IsDisabled: new FormControl({ value: '', disabled: true }),
 			Lines: this.formBuilder.array([]),
 		});
-
 	}
 
 	preLoadData(event) {

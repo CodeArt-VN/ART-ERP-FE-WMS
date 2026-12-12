@@ -3,10 +3,12 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="left scrollx" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 		<div id="detail-page" style="position: absolute; z-index: 30005"></div>
-		<div *ngIf="pageConfig.showSpinner==false">
+		@if (pageConfig.showSpinner==false) {
+		<div>
 			<div class="ion-padding" style="padding-bottom: 0">
 				<app-form-control
 					[field]="{
@@ -25,7 +27,6 @@
 					}"
 					(change)="selectBranch()"
 				></app-form-control>
-
 				<div class="c-control">
 					<label class="c-label" for="Storer">
 						<ion-text color="primary"> {{'Goods owner' | translate}} </ion-text>
@@ -42,16 +43,19 @@
 						placeholder="{{'Select goods owner' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
-									<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+									@for (l of i.levels; track l) {
+									<span>&nbsp;&nbsp;&nbsp;</span>
+									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="Zone">
 						<ion-text color="primary"> {{'Zone' | translate}} </ion-text>
@@ -68,16 +72,19 @@
 						placeholder="{{'Select unit' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
-									<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+									@for (l of i.levels; track l) {
+									<span>&nbsp;&nbsp;&nbsp;</span>
+									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="Location">
 						<ion-text color="primary"> {{'Location' | translate}} </ion-text>
@@ -94,16 +101,19 @@
 						placeholder="{{'Select unit' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
-									<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+									@for (l of i.levels; track l) {
+									<span>&nbsp;&nbsp;&nbsp;</span>
+									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="IDItem">
 						<ion-text color="primary"> {{'Item' | translate}} </ion-text>
@@ -122,7 +132,8 @@
 						placeholder="{{'Search for name or product code' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
@@ -130,49 +141,51 @@
 									>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small
 								>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="ValidFrom">{{'From date' | translate}}</label>
 					<input (change)="loadNode()" [(ngModel)]="fromDate" class="c-input no-check-dirty" type="date" />
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="ValidTo">{{'To date' | translate}}</label>
 					<input (change)="loadNode()" [(ngModel)]="toDate" class="c-input no-check-dirty" [min]="fromDate" type="date" />
 				</div>
 			</div>
-
-			<div *ngIf="selectedBranch">
+			@if (selectedBranch) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Detail listing' | translate}}</ion-label>
 				</ion-list-header>
 				<ion-list>
-					<ion-item
-						*ngFor="let i of optionGroup"
-						[color]="segmentView == i.Code? 'primary': '' "
-						button
-						detail="true"
-						lines="full"
-						class="clickable"
-						(click)="loadNode(i)"
-					>
+					@for (i of optionGroup; track i) {
+					<ion-item [color]="segmentView == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
 						<ion-label class="ion-text-wrap">
 							<h3>{{'erp.app.pages.wms.warehouse.' + i.Code | translate}}</h3>
-							<p *ngIf="i.Remark">{{i.Remark}}</p>
+							@if (i.Remark) {
+							<p>{{i.Remark}}</p>
+							}
 						</ion-label>
 					</ion-item>
+					}
 				</ion-list>
 			</div>
+			}
 			<div class="ion-padding" style="padding-bottom: 0"></div>
 		</div>
+		}
 	</ion-fab>
-
-	<div *ngIf="selectedBranch && setQuery" style="min-width: 300px; height: calc(100vh - 65px)">
-		<app-warehouse-item-location [setQuery]="setQuery" *ngIf="segmentView=='warehouse-item-location'"></app-warehouse-item-location>
-		<app-warehouse-item-lot [setQuery]="setQuery" *ngIf="segmentView=='warehouse-item-lot'"></app-warehouse-item-lot>
-		<app-warehouse-item-location-lot-lpn [setQuery]="setQuery" *ngIf="segmentView=='warehouse-item-location-lot-lpn'"></app-warehouse-item-location-lot-lpn>
+	} @if (selectedBranch && setQuery) {
+	<div style="min-width: 300px; height: calc(100vh - 65px)">
+		@if (segmentView=='warehouse-item-location') {
+		<app-warehouse-item-location [setQuery]="setQuery"></app-warehouse-item-location>
+		} @if (segmentView=='warehouse-item-lot') {
+		<app-warehouse-item-lot [setQuery]="setQuery"></app-warehouse-item-lot>
+		} @if (segmentView=='warehouse-item-location-lot-lpn') {
+		<app-warehouse-item-location-lot-lpn [setQuery]="setQuery"></app-warehouse-item-location-lot-lpn>
+		}
 	</div>
+	}
 </ion-content>
