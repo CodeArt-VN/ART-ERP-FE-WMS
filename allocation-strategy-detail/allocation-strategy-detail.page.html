@@ -4,14 +4,15 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme>
 	<!-- <ion-toolbar color="primary">
-		  <ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
-			  <ion-segment-button value="s1">
-				  <ion-label>{{'General information' | translate}}</ion-label>
-			  </ion-segment-button>
-		  </ion-segment>
-	  </ion-toolbar> -->
+  <ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
+    <ion-segment-button value="s1">
+      <ion-label>{{'General information' | translate}}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+</ion-toolbar> -->
 
-	<div class="main-view ion-padding" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view ion-padding">
 		<div class="row-full shadow full-screen">
 			<div id="detail-page" style="position: absolute; z-index: 30005"></div>
 			<div>
@@ -38,12 +39,9 @@
 										}"
 										(change)="IDBranchChange()"
 									>
-										<ion-text
-											label
-											*ngIf="!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending && (formGroup.controls.IDBranch.dirty || submitAttempt)"
-											color="danger"
-											>(*)</ion-text
-										>
+										@if (!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending && (formGroup.controls.IDBranch.dirty || submitAttempt)) {
+										<ion-text label color="danger">(*)</ion-text>
+										}
 									</app-form-control>
 									<app-form-control
 										[field]="{id:'IsStrictLotRotation', label: 'Strict lot Rotation', type :'checkbox', form : formGroup }"
@@ -73,7 +71,6 @@
 								<ion-col size="12" size-sm="8" size-xl="4">
 									<app-form-control [field]="{id:'Code', label: 'Code', type :'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 									<app-form-control [field]="{id:'Type', label: 'Type', type :'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-
 									<app-form-control
 										[field]="{id:'SortPriority1', label: 'Sort priority 1', type :'ng-select', dataSource:sortTypeDatasource, bindLabel:'Name', bindValue:'Code',clearable:true, form : formGroup  }"
 										(change)="saveChange()"
@@ -100,8 +97,8 @@
 									></app-form-control>
 								</ion-col>
 							</ion-row>
-
-							<ion-row class="hr-group" *ngIf="item?.Id">
+							@if (item?.Id) {
+							<ion-row class="hr-group">
 								<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 									<ion-list lines="none">
 										<ion-list-header class="ion-no-padding">
@@ -109,7 +106,6 @@
 										</ion-list-header>
 									</ion-list>
 								</ion-col>
-
 								<ion-col size="12" size-sm size-xl="4">
 									<app-form-control [field]="{id:'CreatedBy', type : 'text', label: 'Created by', form : formGroup }"></app-form-control>
 									<app-form-control [field]="{id:'CreatedDate', type : 'span-datetime', label: 'Created date', form : formGroup }"></app-form-control>
@@ -123,11 +119,13 @@
 									<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 								</ion-col>
 							</ion-row>
+							}
 						</form>
 					</ion-grid>
 				</div>
 			</div>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

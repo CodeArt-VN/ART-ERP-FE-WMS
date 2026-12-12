@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { WMS_ItemGroupProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 	selector: 'app-qr-code-label',
 	templateUrl: 'qr-code-label.page.html',
 	styleUrls: ['qr-code-label.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class QRCodeLabelPage extends PageBase {

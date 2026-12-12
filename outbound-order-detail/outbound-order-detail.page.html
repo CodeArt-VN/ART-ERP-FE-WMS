@@ -1,8 +1,10 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button *ngIf="formGroup.get('Status').value == 'New'" title="{{'Open' | translate}}" color="secondary" (click)="changeStatus()">
+		@if (formGroup.get('Status').value == 'New') {
+		<ion-button title="{{'Open' | translate}}" color="secondary" (click)="changeStatus()">
 			<ion-icon color="success" slot="icon-only" name="layers-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 <!-- *ngIf="item && pageConfig.showSpinner==false" -->
@@ -29,7 +31,8 @@
 								placeholder:'Search...',
 								appendTo: '#detail-page'
 							}"
-							(change)="saveChange()">
+							(change)="saveChange()"
+						>
 						</app-form-control>
 						<div class="c-control">
 							<app-form-control
@@ -83,123 +86,118 @@
 				</ion-segment>
 
 				<ion-buttons slot="end">
-					<ion-button (click)="printQRCode()" class="ion-hide-sm-down" *ngIf="selectedItems.length>0 && segmentView=='s3'" title="{{'Print QR code' | translate}}">
+					@if (selectedItems.length>0 && segmentView=='s3') {
+					<ion-button (click)="printQRCode()" class="ion-hide-sm-down" title="{{'Print QR code' | translate}}">
 						<ion-icon name="qr-code-outline"></ion-icon>
 					</ion-button>
+					}
 					<!-- <ion-button (click)="CreateShippingFromPacking()"class="ion-hide-sm-down" *ngIf="selectedItems?.length>0 && isShowCreateShipping && segmentView=='s3'" title="{{'Create shipping' | translate}}">
-            <ion-icon slot="icon-only" name="truck"></ion-icon>
-          </ion-button> -->
-					<ion-button title="{{ 'Refresh' | translate }}" *ngIf="segmentView != 's1'" (click)="refreshSegmentView()">
+          <ion-icon slot="icon-only" name="truck"></ion-icon>
+        </ion-button> -->
+					@if (segmentView != 's1') {
+					<ion-button title="{{ 'Refresh' | translate }}" (click)="refreshSegmentView()">
 						<ion-icon slot="icon-only" name="reload-outline"></ion-icon>
 					</ion-button>
-					<ion-button (click)="presentModal()" *ngIf="selectedItems?.length>0 && isShowCreateShipping && segmentView=='s3'">
+					} @if (selectedItems?.length>0 && isShowCreateShipping && segmentView=='s3') {
+					<ion-button (click)="presentModal()">
 						<ion-icon slot="start" name="truck"></ion-icon>
 					</ion-button>
+					}
 				</ion-buttons>
 			</ion-toolbar>
 
-			<div class="table table-contain responsive" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="table table-contain responsive">
 				<section class="table-contain">
 					<header class="bold">
 						<div class="col-checkbox cell">
-							<input *ngIf="pageConfig.canEdit" (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
+							@if (pageConfig.canEdit) {
+							<input (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
+							}
 						</div>
 						<div class="col-id cell">#</div>
 						<div class="col-name cell" (click)="sortToggle('ItemName')">
-							{{'Item name' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.ItemName" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'Item name' | translate}} @if (sortDetail.ItemName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ItemName == 'ItemName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 							<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+            name="search" color="primary"></ion-icon> -->
 						</div>
 						<div class="col-uom cell" (click)="sortToggle('UoMName')">
-							{{'UoM' | translate}}
-							<ion-icon class="min-btn" *ngIf="sortDetail.UoMName" [name]="sortDetail.ItemName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							{{'UoM' | translate}} @if (sortDetail.UoMName) {
+							<ion-icon class="min-btn" [name]="sortDetail.ItemName == 'UoMName'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-qty cell" (click)="sortToggle('QuantityAdjusted')">
-							{{'Quantity' | translate}}
-							<ion-icon
-								class="min-btn"
-								*ngIf="sortDetail.QuantityAdjusted"
-								[name]="sortDetail.QuantityAdjusted == 'QuantityAdjusted'?'arrow-down': 'arrow-up'"
-							></ion-icon>
+							{{'Quantity' | translate}} @if (sortDetail.QuantityAdjusted) {
+							<ion-icon class="min-btn" [name]="sortDetail.QuantityAdjusted == 'QuantityAdjusted'?'arrow-down': 'arrow-up'"></ion-icon>
+							}
 						</div>
-
 						<div class="col-qty cell" (click)="sortToggle('Cube')">{{'Picked quantity' | translate}}</div>
 						<div class="col-qty cell" (click)="sortToggle('GrossWeight')">{{'Packed quantity' | translate}}</div>
 						<div class="col-qty cell" (click)="sortToggle('NetWeight')">{{'Shipped quantity' | translate}}</div>
-						<div class="col-icon cell" *ngIf="pageConfig.canEdit && pageConfig.canDelete">
-							<ion-icon
-								*ngIf="checkedOutboundOrderDetails.controls.length>0"
-								(click)="delete()"
-								color="danger"
-								slot="icon-only"
-								size="large"
-								name="trash"
-								slot="start"
-							></ion-icon>
+						@if (pageConfig.canEdit && pageConfig.canDelete) {
+						<div class="col-icon cell">
+							@if (checkedOutboundOrderDetails.controls.length>0) {
+							<ion-icon (click)="delete()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
+							}
 						</div>
+						}
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('OutboundOrderDetails')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					<ng-container *ngIf="!pageConfig.showSpinner">
-						<ng-container *ngFor="let c of formGroup.get('OutboundOrderDetails')['controls'] ;let j = index">
-							<div class="row" [ngClass]="{odd: j % 2 != 0}" *ngIf="c.get('Showing').value">
-								<div class="col-checkbox cell" style="text-align: center">
-									<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
-								</div>
-								<div class="col-id cell">
-									<ng-container *ngFor="let w of c.get('Levels').value; let k = index;"
-										><span class="spacing" [ngStyle]="{ 'padding-left': (10 * k) + 'px' }" *ngIf="k>0"></span
-									></ng-container>
-									<ion-icon
-										(click)="toggleRow(c, $event);"
-										class="min-btn clickable"
-										[name]="c.get('HasChild').value? (!c.get('ShowDetail').value? 'chevron-forward-outline':'chevron-down-outline') : ''"
-									></ion-icon>
-									{{j+1}}
-								</div>
-
-								<div class="col-name cell">
-									<app-input-control
-										[field]="{id:'IDItem', label: 'Product', type : 'ng-select-item', form : c,  dataSource: c.get('_IDItemDataSource').value,  bindValue: 'Id', clearable: true, placeholder: 'Type to search...' }"
-										(change)="IDItemChange($event, c);"
-										(nav)="nav($event)"
-									></app-input-control>
-								</div>
-								<div class="col-uom cell">
-									<app-input-control
-										[field]="{id:'IDUoM',label: 'UoM', type : 'ng-select', dataSource: c.get('UoMs').value, bindValue:'Id', bindLabel:'Name', form : c }"
-										(change)="saveChangeDetail(c)"
-									></app-input-control>
-								</div>
-
-								<div class="col-qty cell">
-									<app-input-control
-										[field]="{id:'Quantity',label:'Quantity', type : 'number', form : c }"
-										(change)="saveChangeDetail(c,j)"
-									></app-input-control>
-								</div>
-
-								<div class="col-qty cell">
-									<app-input-control [field]="{id:'QuantityPicked',label:'Quantity picked', type : 'span-text', form : c }"></app-input-control>
-								</div>
-
-								<div class="col-qty cell">
-									<app-input-control [field]="{id:'QuantityPacked',label:'Quantity packed', type : 'span-text', form : c }"></app-input-control>
-								</div>
-
-								<div class="col-qty cell">
-									<app-input-control [field]="{id:'QuantityShipped',label:'Quantity shipped', type : 'span-text', form : c }"></app-input-control>
-								</div>
-
-								<div class="col-icon cell clickable" (click)="removeField(c,j)" *ngIf="pageConfig.canEdit && pageConfig.canDelete">
-									<ion-icon color="danger" name="trash" *ngIf="c.get('IsChecked').value && c.get('IDParent').value == null"></ion-icon>
-								</div>
-							</div>
-						</ng-container>
-					</ng-container>
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('OutboundOrderDetails')['controls'] ; track c; let j = $index) { @if (c.get('Showing').value) {
+					<div class="row" [ngClass]="{odd: j % 2 != 0}">
+						<div class="col-checkbox cell" style="text-align: center">
+							<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
+						</div>
+						<div class="col-id cell">
+							@for (w of c.get('Levels').value; track w; let k = $index) { @if (k>0) {
+							<span class="spacing" [ngStyle]="{ 'padding-left': (10 * k) + 'px' }"></span>
+							} }
+							<ion-icon
+								(click)="toggleRow(c, $event);"
+								class="min-btn clickable"
+								[name]="c.get('HasChild').value? (!c.get('ShowDetail').value? 'chevron-forward-outline':'chevron-down-outline') : ''"
+							></ion-icon>
+							{{j+1}}
+						</div>
+						<div class="col-name cell">
+							<app-input-control
+								[field]="{id:'IDItem', label: 'Product', type : 'ng-select-item', form : c,  dataSource: c.get('_IDItemDataSource').value,  bindValue: 'Id', clearable: true, placeholder: 'Type to search...' }"
+								(change)="IDItemChange($event, c);"
+								(nav)="nav($event)"
+							></app-input-control>
+						</div>
+						<div class="col-uom cell">
+							<app-input-control
+								[field]="{id:'IDUoM',label: 'UoM', type : 'ng-select', dataSource: c.get('UoMs').value, bindValue:'Id', bindLabel:'Name', form : c }"
+								(change)="saveChangeDetail(c)"
+							></app-input-control>
+						</div>
+						<div class="col-qty cell">
+							<app-input-control [field]="{id:'Quantity',label:'Quantity', type : 'number', form : c }" (change)="saveChangeDetail(c,j)"></app-input-control>
+						</div>
+						<div class="col-qty cell">
+							<app-input-control [field]="{id:'QuantityPicked',label:'Quantity picked', type : 'span-text', form : c }"></app-input-control>
+						</div>
+						<div class="col-qty cell">
+							<app-input-control [field]="{id:'QuantityPacked',label:'Quantity packed', type : 'span-text', form : c }"></app-input-control>
+						</div>
+						<div class="col-qty cell">
+							<app-input-control [field]="{id:'QuantityShipped',label:'Quantity shipped', type : 'span-text', form : c }"></app-input-control>
+						</div>
+						@if (pageConfig.canEdit && pageConfig.canDelete) {
+						<div class="col-icon cell clickable" (click)="removeField(c,j)">
+							@if (c.get('IsChecked').value && c.get('IDParent').value == null) {
+							<ion-icon color="danger" name="trash"></ion-icon>
+							}
+						</div>
+						}
+					</div>
+					} } }
 				</section>
-				<div class="row" *ngIf="pageConfig.canEdit && pageConfig.canAdd && item?.Id >0 ">
+				@if (pageConfig.canEdit && pageConfig.canAdd && item?.Id >0 ) {
+				<div class="row">
 					<div class="cell">
 						<ion-button fill="clear" size="small" (click)="addField({  show: true },true)">
 							<ion-icon slot="start" name="add-circle-outline"></ion-icon>
@@ -207,13 +205,16 @@
 						</ion-button>
 					</div>
 				</div>
+				}
 			</div>
+			}
 			<!-- Picking List -->
-			<div class="table responsive" *ngIf="segmentView == 's2'">
+			@if (segmentView == 's2') {
+			<div class="table responsive">
+				@if (item?.PickingList) {
 				<app-data-table
 					class="box-shadow responsive"
-					*ngIf="item?.PickingList"
-					[rows]="item?.PickingList"
+					[rows]="$safeNavigationMigration(item?.PickingList)"
 					[(selectedRows)]="selectedItems"
 					[showSpinner]="pageConfig.showSpinner"
 				>
@@ -225,33 +226,35 @@
 					</datatable-column>
 					<datatable-column class="col-name" name="Warehouse" property="WarehouseName">
 						<ng-template let-i="row" datatable-cell-template>
-							{{i.WarehouseName}}
-							<small class="address" *ngIf="i.WarehouseCode">
+							{{i.WarehouseName}} @if (i.WarehouseCode) {
+							<small class="address">
 								<ion-text color="dark">{{i.WarehouseCode}}</ion-text>
 							</small>
+							}
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-date" filterControlType="date" name="Expected date" property="ExpectedDate">
 						<ng-template let-i="row" datatable-cell-template> {{i.ExpectedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 					</datatable-column>
 					<datatable-column class="col-date" filterControlType="date" name="Picked date" property="PickedDate">
 						<ng-template let-i="row" datatable-cell-template> {{i.PickedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-status" name="Status" property="Status">
 						<ng-template let-i="row" datatable-cell-template>
-							<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+							<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
+				}
 			</div>
+			}
 			<!-- Packing List -->
-			<div class="table responsive" *ngIf="segmentView == 's3'">
+			@if (segmentView == 's3') {
+			<div class="table responsive">
+				@if (item?.PackingList) {
 				<app-data-table
 					class="box-shadow responsive"
-					*ngIf="item?.PackingList"
-					[rows]="item?.PackingList"
+					[rows]="$safeNavigationMigration(item?.PackingList)"
 					[(selectedRows)]="selectedItems"
 					(activate)="changeSelectionPacking($event)"
 					(onSelectedRowsChange)="changeSelectionPacking($event)"
@@ -265,10 +268,11 @@
 					</datatable-column>
 					<datatable-column class="col-name" name="Warehouse" property="WarehouseName">
 						<ng-template let-i="row" datatable-cell-template>
-							{{i.WarehouseName}}
-							<small class="address" *ngIf="i.WarehouseCode">
+							{{i.WarehouseName}} @if (i.WarehouseCode) {
+							<small class="address">
 								<ion-text color="dark">{{i.WarehouseCode}}</ion-text>
 							</small>
+							}
 						</ng-template>
 					</datatable-column>
 					<datatable-column class="col-name" name="Tag" property="_Tag">
@@ -280,14 +284,13 @@
 					<datatable-column class="col-date" filterControlType="date" name="Packaged date" property="PackagedDate">
 						<ng-template let-i="row" datatable-cell-template> {{i.PackagedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-status" name="Status" property="Status">
 						<ng-template let-i="row" datatable-cell-template>
-							<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+							<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
-
+				}
 				<ion-modal [isOpen]="isModalOpen" (willDismiss)="dismissModal()">
 					<ng-template>
 						<ion-header [translucent]="true">
@@ -300,11 +303,10 @@
 								</ion-buttons>
 							</ion-toolbar>
 						</ion-header>
-
 						<ion-content class="ion-padding">
+							@if (vehicleList) {
 							<app-data-table
 								class="box-shadow responsive"
-								*ngIf="vehicleList"
 								[rows]="vehicleList"
 								[(selectedRows)]="selectedVehicles"
 								(onSelectedRowsChange)="changeSelectionPacking($event)"
@@ -317,14 +319,12 @@
                   </ng-template> -->
 								</datatable-column>
 								<datatable-column class="col-name" name="Truck" property="Name"> </datatable-column>
-
 								<datatable-column class="col-name" name="Shipper name" property="ShipperName"> </datatable-column>
-
 								<datatable-column class="col-number" name="Volumn" property="VolumeRecommend"> </datatable-column>
 								<datatable-column class="col-number" name="Weight" property="WeightRecommend"> </datatable-column>
 							</app-data-table>
+							}
 						</ion-content>
-
 						<ion-footer>
 							<ion-toolbar>
 								<ion-button size="large" slot="end" (click)="dismissModal(true)">{{'Select' | translate}}</ion-button>
@@ -333,12 +333,12 @@
 					</ng-template>
 				</ion-modal>
 			</div>
-
-			<div class="table responsive" *ngIf="segmentView == 's4'">
+			} @if (segmentView == 's4') {
+			<div class="table responsive">
+				@if (item?.ShippingList) {
 				<app-data-table
 					class="box-shadow responsive"
-					*ngIf="item?.ShippingList"
-					[rows]="item?.ShippingList"
+					[rows]="$safeNavigationMigration(item?.ShippingList)"
 					[(selectedRows)]="selectedItems"
 					[showSpinner]="pageConfig.showSpinner"
 				>
@@ -350,10 +350,11 @@
 					</datatable-column>
 					<datatable-column class="col-name" name="Warehouse" property="WarehouseName">
 						<ng-template let-i="row" datatable-cell-template>
-							{{i.WarehouseName}}
-							<small class="address" *ngIf="i.WarehouseCode">
+							{{i.WarehouseName}} @if (i.WarehouseCode) {
+							<small class="address">
 								<ion-text color="dark">{{i.WarehouseCode}}</ion-text>
 							</small>
+							}
 						</ng-template>
 					</datatable-column>
 					<datatable-column class="col-name" name="Truck" property="Vehicle">
@@ -368,16 +369,18 @@
 					<datatable-column class="col-date" filterControlType="date" name="Shipped date" property="ShippedDate">
 						<ng-template let-i="row" datatable-cell-template> {{i.ShippedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-status" name="Status" property="Status">
 						<ng-template let-i="row" datatable-cell-template>
-							<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+							<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
+				}
 			</div>
-			<div *ngIf="segmentView == 's5'">
-				<ion-row class="hr-group" *ngIf="item.Id">
+			} @if (segmentView == 's5') {
+			<div>
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -396,7 +399,9 @@
 						<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</div>
+			}
 			<!-- Order information -->
 		</div>
 	</div>

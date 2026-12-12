@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { NavigationExtras } from '@angular/router';
 	selector: 'app-location',
 	templateUrl: 'location.page.html',
 	styleUrls: ['location.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class LocationPage extends PageBase {
@@ -56,11 +57,9 @@ export class LocationPage extends PageBase {
 				Id: i.Id,
 				RouteSequence: i.RouteSequence,
 			}));
-			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.updateRouteSequence(putItems))
-				.then((result: any) => {
-					this.env.showMessage('Saved', 'success');
-				});
+			this.env.showLoading('Please wait for a few moments', this.pageProvider.updateRouteSequence(putItems)).then((result: any) => {
+				this.env.showMessage('Saved', 'success');
+			});
 		}
 	}
 }

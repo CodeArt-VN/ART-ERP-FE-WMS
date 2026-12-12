@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GoodReceivingDetailPage } from './goods-receiving-detail.page';
 
@@ -7,7 +7,7 @@ describe('GoodReceivingDetailPage', () => {
 	let component: GoodReceivingDetailPage;
 	let fixture: ComponentFixture<GoodReceivingDetailPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [GoodReceivingDetailPage],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],

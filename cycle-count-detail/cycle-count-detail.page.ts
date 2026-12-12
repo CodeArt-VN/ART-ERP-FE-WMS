@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -24,6 +24,7 @@ import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap }
 	selector: 'app-cycle-count-detail',
 	templateUrl: 'cycle-count-detail.page.html',
 	styleUrls: ['cycle-count-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CycleCountDetailPage extends PageBase {
@@ -190,7 +191,7 @@ export class CycleCountDetailPage extends PageBase {
 					distinctUntilChanged(),
 					tap(() => (this.loading = true)),
 					switchMap((term) =>
-						this.searchProvider.search({ Take: 20, Skip: 0, Keyword: term  }).pipe(
+						this.searchProvider.search({ Take: 20, Skip: 0, Keyword: term }).pipe(
 							catchError(() => of([])), // empty list on error
 							tap(() => (this.loading = false))
 						)
@@ -284,34 +285,30 @@ export class CycleCountDetailPage extends PageBase {
 		if (this.formGroup.get('IsCountByLot').value) {
 			config.CompareBy.push({ Property: 'LotId' });
 		}
-		this.env
-			.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config))
-			.then((data: any) => {
-				if (data) {
-					this.tempItemList = data.Data;
-					this.countItem = data.Data.length;
-					this.env
-						.showPrompt('Do you want to apply?', null, {
-							code: 'Finding out {value} data row',
-							value: this.countItem,
-						})
-						.then((_) => {
-							let obj: any = {
-								id: this.formGroup.get('Id').value,
-								items: this.tempItemList,
-							};
-							this.isModalAddRangesOpen = false;
-							this.env
-								.showLoading('Please wait for a few moments', this.pageProvider.postListDetail(obj))
-								.then((result: any) => {
-									if (result > 0) {
-										this.refresh();
-									}
-								});
-						})
-						.catch((err) => {});
-				}
-			});
+		this.env.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config)).then((data: any) => {
+			if (data) {
+				this.tempItemList = data.Data;
+				this.countItem = data.Data.length;
+				this.env
+					.showPrompt('Do you want to apply?', null, {
+						code: 'Finding out {value} data row',
+						value: this.countItem,
+					})
+					.then((_) => {
+						let obj: any = {
+							id: this.formGroup.get('Id').value,
+							items: this.tempItemList,
+						};
+						this.isModalAddRangesOpen = false;
+						this.env.showLoading('Please wait for a few moments', this.pageProvider.postListDetail(obj)).then((result: any) => {
+							if (result > 0) {
+								this.refresh();
+							}
+						});
+					})
+					.catch((err) => {});
+			}
+		});
 	}
 
 	changeCountType(e) {
@@ -431,25 +428,18 @@ export class CycleCountDetailPage extends PageBase {
 							}
 							let groups = <FormArray>this.formGroup.controls.CycleCountDetails;
 							groups.clear();
-							this.env
-								.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config))
-								.then((data: any) => {
-									if (data) {
-										let obj: any = {
-											id: this.formGroup.get('Id').value,
-											items: data.Data,
-										};
-										this.env
-											.showLoading(
-												'Please wait for a few moments',
-												this.pageProvider.postListDetail(obj)
-											)
-											.then((result: any) => {
-												this.submitAttempt = false;
-												this.refresh();
-											});
-									}
-								});
+							this.env.showLoading('Please wait for a few moments', this.biSchemaService.queryReportData(config)).then((data: any) => {
+								if (data) {
+									let obj: any = {
+										id: this.formGroup.get('Id').value,
+										items: data.Data,
+									};
+									this.env.showLoading('Please wait for a few moments', this.pageProvider.postListDetail(obj)).then((result: any) => {
+										this.submitAttempt = false;
+										this.refresh();
+									});
+								}
+							});
 						})
 						.catch((err) => {
 							this.env.showMessage('DELETE_RESULT_FAIL', 'danger');
@@ -741,10 +731,7 @@ export class CycleCountDetailPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.importExcel(this.formGroup.get('Id').value, formData)
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.importExcel(this.formGroup.get('Id').value, formData))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				this.refresh();
@@ -813,10 +800,7 @@ export class CycleCountDetailPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.importTaskDetail(this.formGroup.get('Id').value, formData)
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.importTaskDetail(this.formGroup.get('Id').value, formData))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				if (resp.ErrorList && resp.ErrorList.length) {
@@ -869,7 +853,7 @@ export class CycleCountDetailPage extends PageBase {
 			});
 	}
 
-	saveChangeDetail(fg: FormGroup) {
+	saveChangeDetail(fg: any) {
 		this.saveChange2(fg, null, this.cycleCountDetailService);
 	}
 
@@ -889,7 +873,7 @@ export class CycleCountDetailPage extends PageBase {
 		this.query.IDTask = i.Id;
 		this.env
 			.showLoading('Please wait for a few moments', this.pageProvider.changeTaskStatus(this.query))
-			.then((response: boolean) => {
+			.then((response: any) => {
 				if (response) {
 					i.Status = 'Closed';
 					this.submitAttempt = false;

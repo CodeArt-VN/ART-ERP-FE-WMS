@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { WMS_UoMProvider } from 'src/app/services/static/services.service';
@@ -9,6 +9,7 @@ import { UoMDetailPage } from '../uom-detail/uom-detail.page';
 	selector: 'app-uom',
 	templateUrl: 'uom.page.html',
 	styleUrls: ['uom.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UoMPage extends PageBase {

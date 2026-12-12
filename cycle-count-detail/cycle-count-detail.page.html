@@ -1,22 +1,28 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-buttons slot="primary" *ngIf="item && pageConfig.canEdit && formGroup.get('Status').value == 'Draft'  && item?.CycleCountDetails?.length >0">
+		@if (item && pageConfig.canEdit && formGroup.get('Status').value == 'Draft' && item?.CycleCountDetails?.length >0) {
+		<ion-buttons slot="primary">
 			<ion-button title="{{'Open' | translate}}" color="secondary" (click)="changeStatus()">
 				<ion-icon color="success" slot="icon-only" name="layers-outline"></ion-icon>
 			</ion-button>
 		</ion-buttons>
-		<span class="split ion-hide-sm-down" *ngIf="item?.CycleCountDetails?.length > 0 && formGroup.get('Status').value=='Open'">|</span>
-		<ion-buttons slot="primary" *ngIf="item?.CycleCountDetails?.length > 0 && formGroup.get('Status').value=='Open'">
+		} @if (item?.CycleCountDetails?.length > 0 && formGroup.get('Status').value=='Open') {
+		<span class="split ion-hide-sm-down">|</span>
+		} @if (item?.CycleCountDetails?.length > 0 && formGroup.get('Status').value=='Open') {
+		<ion-buttons slot="primary">
 			<ion-button title="{{'Merge counter' | translate}}" color="secondary" (click)="presentModal('merge')">
 				<ion-icon color="success" slot="icon-only" name="git-pull-request"></ion-icon>
 			</ion-button>
 		</ion-buttons>
-		<span class="split ion-hide-sm-down" *ngIf="pageConfig.canEdit &&  item?.CycleCountDetails?.length > 0">|</span>
+		} @if (pageConfig.canEdit && item?.CycleCountDetails?.length > 0) {
+		<span class="split ion-hide-sm-down">|</span>
+		}
 	</app-toolbar>
 </ion-header>
 <!-- *ngIf="item && pageConfig.showSpinner==false" -->
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item">
+	@if (item) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -25,22 +31,18 @@
 							<ion-label color="primary">{{'Cycle count' | translate}}</ion-label>
 						</ion-list-header>
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control
 							[field]="{id:'IDBranch',label:'Warehouse', type:'ng-select-warehouse', form:formGroup}"
 							(change)="changeWarehouse($event);"
 						></app-form-control>
-
 						<div class="c-control">
 							<label class="c-label" for="IDBranch"
 								>{{'Status' | translate}}
 								<span>: {{item?.Status}}</span>
 							</label>
 						</div>
-
 						<app-form-control [field]="{id:'IsShowSysQty', label: 'IsShowSysQty', type : 'checkbox', form : formGroup }" (change)="saveChange()"></app-form-control>
-
 						<app-form-control
 							[field]="{id:'IsPrintAllCounterPerSheet', label: 'Print all counter per sheet', type :'checkbox', form : formGroup }"
 							(change)="saveChange()"
@@ -54,26 +56,23 @@
 							(controlChange)="changeLocationAndLot($event,'Lot')"
 						></app-form-control>
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control
 							[field]="{id:'CountType', label: 'Count type', type : 'ng-select', dataSource: countTypeDataSource, bindValue:'Code', bindLabel:'Name', form : formGroup }"
 							(change)="changeCountType($event)"
 						>
 						</app-form-control>
-
 						<app-form-control [field]="{id:'CountDate', type : 'datetime-local', label: 'Count date', form : formGroup }" (change)="saveChange()"></app-form-control>
-
+						@if (formGroup.get('CountType').value == 'Validation') {
 						<app-form-control
-							*ngIf="formGroup.get('CountType').value == 'Validation'"
 							[field]="{id:'_Counters', label: 'Counter', type : 'ng-select-staff', dataSource: _staffDataSource, bindLabel: 'FullName', bindValue: 'Id', form : formGroup, clearable:true,multiple:true }"
 							(change)="changeCounters($event)"
 						></app-form-control>
+						}
 					</ion-col>
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<ion-modal [isOpen]="isModalAddRangesOpen" (willDismiss)="dismissModal('addRanges')">
 			<ng-template>
 				<ion-header [translucent]="true">
@@ -86,11 +85,9 @@
 						</ion-buttons>
 					</ion-toolbar>
 				</ion-header>
-
 				<ion-content class="ion-padding">
 					<app-filter #appFilter [schema]="schema" [item]="config" [smallWidth]="true" (submit)="filterConfig($event)"></app-filter>
 				</ion-content>
-
 				<ion-footer>
 					<ion-toolbar>
 						<ion-button size="large" slot="end" (click)="appFilter.onFormSubmit()">{{'Filter' | translate}}</ion-button>
@@ -105,21 +102,24 @@
 						<ion-title>{{'Merge counter' | translate}} </ion-title>
 						<ion-buttons slot="end">
 							<!-- <input type="checkbox" id="myCheckbox" [(ngModel)]="isShowEqualityTask" name="myCheckbox">
-								<label for="myCheckbox">Check me</label> -->
+                <label for="myCheckbox">Check me</label> -->
 							<!-- <ion-button (click)="dismissModal()">
-									<ion-icon name="close"></ion-icon>
-								</ion-button> -->
+                <ion-icon name="close"></ion-icon>
+              </ion-button> -->
 							<div class="col-checkbox cell">
 								<input (click)="changeShowTaskDetail()" class="c-checkbox" [(ngModel)]="isHideEqualityTask" type="checkbox" />
 								<label for="myCheckbox">{{'Hide equal quantity' | translate}}</label>
 							</div>
-							<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canExport" (click)="exportTask()" title="{{'Export' | translate}}">
+							@if (pageConfig.canExport) {
+							<ion-button class="ion-hide-sm-down" (click)="exportTask()" title="{{'Export' | translate}}">
 								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 							</ion-button>
-							<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canImport" (click)="onClickImportTask()" title="{{'Import' | translate}}">
+							} @if (pageConfig.canImport) {
+							<ion-button class="ion-hide-sm-down" (click)="onClickImportTask()" title="{{'Import' | translate}}">
 								<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 								<input class="hide-all" #importfileTask type="file" accept=".xlsx" (change)="importTask($event)" />
 							</ion-button>
+							}
 						</ion-buttons>
 						<ion-buttons slot="end">
 							<ion-button (click)="dismissModal('merge')">
@@ -128,7 +128,6 @@
 						</ion-buttons>
 					</ion-toolbar>
 				</ion-header>
-
 				<ion-content class="ion-padding">
 					<section class="table table-contain responsive modalMerge">
 						<header class="bold">
@@ -138,165 +137,156 @@
 							<div class="col-name cell">
 								{{'Item name' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+              name="search" color="primary"></ion-icon> -->
 							</div>
 							<div class="col-uom cell">
 								{{'UoM' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+            name="search" color="primary"></ion-icon> -->
 							</div>
 							<div class="col-status cell">
 								{{'Status' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+          name="search" color="primary"></ion-icon> -->
 							</div>
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value">
+							@if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell">
 								{{'Zone' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+          name="search" color="primary"></ion-icon> -->
 							</div>
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value">
+							} @if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell">
 								{{'Location' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+        name="search" color="primary"></ion-icon> -->
 							</div>
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLot').value">
+							} @if (formGroup.get('IsCountByLot').value) {
+							<div class="col-name cell">
 								{{'Lot' | translate}}
 								<!-- <ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="sortDetail.ItemName"
-										name="search" color="primary"></ion-icon> -->
+      name="search" color="primary"></ion-icon> -->
 							</div>
+							}
 							<div class="col-qty cell">{{'Current quantity' | translate}}</div>
-
-							<ng-container *ngIf="formGroup.get('CountType').value =='Validation'">
-								<div class="col-qty cell" *ngFor="let c of formGroup.controls?._Counters?.value; let j = index">{{'Counter' | translate}} {{ (j+1)}}</div>
-							</ng-container>
-
-							<div *ngIf="formGroup.get('CountType').value == 'Simple'" class="col-qty cell">{{'Counter' | translate}}</div>
+							@if (formGroup.get('CountType').value =='Validation') { @for (c of formGroup.controls?._Counters?.value; track c; let j = $index) {
+							<div class="col-qty cell">{{'Counter' | translate}} {{ (j+1)}}</div>
+							} } @if (formGroup.get('CountType').value == 'Simple') {
+							<div class="col-qty cell">{{'Counter' | translate}}</div>
+							}
 							<!-- <div class="col-icon cell">
-									<ion-icon  *ngIf="checkCycleCountDetailsInModal.controls.length>0" (click)="createAdjustment()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
-								</div> -->
+  <ion-icon  *ngIf="checkCycleCountDetailsInModal.controls.length>0" (click)="createAdjustment()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
+</div> -->
 						</header>
-						<div class="row" *ngIf="isShowRowTaskStatus">
+						@if (isShowRowTaskStatus) {
+						<div class="row">
 							<div class="col-checkbox cell"></div>
-
 							<div class="col-name cell"></div>
-
 							<div class="col-uom cell"></div>
-
 							<div class="col-status cell"></div>
-
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value"></div>
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value"></div>
-							<div class="col-name cell" *ngIf="formGroup.get('IsCountByLot').value"></div>
-
+							@if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell"></div>
+							} @if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell"></div>
+							} @if (formGroup.get('IsCountByLot').value) {
+							<div class="col-name cell"></div>
+							}
 							<div class="col-qty cell"></div>
-							<ng-container *ngIf="formGroup.get('CountType').value == 'Validation'">
-								<ng-container *ngFor="let c of item.CycleCountTasks">
-									<div class="col-qty cell clickable" *ngIf="c.Status == 'New'">
-										<a (click)="changeStatusTask(c, $event)">Close</a>
-									</div>
-									<div class="col-qty cell" *ngIf="c.Status != 'New'"></div>
-								</ng-container>
-							</ng-container>
-
-							<ng-container *ngIf="formGroup.get('CountType').value == 'Simple'">
-								<div class="col-qty cell clickable" *ngIf="item.CycleCountTasks[0].Status == 'New'">
-									<a (click)="changeStatusTask(item.CycleCountTasks[0], $event)">Close</a>
-								</div>
-								<div class="col-qty cell" *ngIf="item.CycleCountTasks[0].Status != 'New'"></div>
-							</ng-container>
-						</div>
-						<ng-container *ngFor="let c of formGroup.get('CycleCountDetails')['controls']">
-							<div class="row" *ngIf="c.get('IsShowInModal').value == true">
-								<div class="col-checkbox cell" style="text-align: center">
-									<app-input-control
-										[field]="{id:'IsCheckedModal', type : 'checkbox', form : c, }"
-										(change)="changeSelection(c,'modal', $event)"
-									></app-input-control>
-								</div>
-								<div class="col-name cell">
-									<div *ngIf="c.get('IDItem')?.value">
-										<a [routerLink]="['/item/'+c.get('IDItem').value]" (mousedown)="$event.stopPropagation()"
-											>#{{c.get('IDItem').value}} <ion-icon name="open-outline"></ion-icon
-										></a>
-										<span [title]="c.get('ItemName')?.value"> {{c.get('ItemName').value}}</span>
-									</div>
-								</div>
-								<div class="col-uom cell">{{c.get('UoMName').value}}</div>
-								<div class="col-status cell">{{c.get('Status').value}}</div>
-								<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value">{{c.get('ZoneName').value}}</div>
-								<div class="col-name cell" *ngIf="formGroup.get('IsCountByLocation').value">{{c.get('LocationName').value}}</div>
-								<div class="col-name cell" *ngIf="formGroup.get('IsCountByLot').value">{{c.get('LotName').value}}</div>
-								<div class="col-qty cell">{{c.get('CurrentQuantity').value}}</div>
-								<ng-container *ngIf="formGroup.get('CountType').value == 'Validation'">
-									<div *ngFor="let d of item.CycleCountTasks" class="col-qty cell clickable">
-										<ng-container *ngFor="let taskDetail of c.get('CycleCountTaskDetails').value; let j = index">
-											<ng-container *ngIf="taskDetail.IDTask == d.Id">
-												<div
-													*ngIf="c.get('Status').value != 'Closed'  && taskDetail.Status == 'Closed'"
-													(click)="setCounterForCycleCountDetail(c,taskDetail)"
-													[ngClass]="{bold: (c.get('IDCycleCountTask').value == taskDetail.IDTask) &&  taskDetail.IDTask>0}"
-													[ngStyle]="{'color': taskDetail.Status !='Closed'? 'gray' : taskDetail.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
-												>
-													{{taskDetail.CountedQuantity}}
-												</div>
-												<div
-													*ngIf="c.get('Status').value == 'Closed'  || taskDetail.Status != 'Closed'"
-													[ngClass]="{bold: (c.get('IDCycleCountTask').value == taskDetail.IDTask) &&  taskDetail.IDTask>0}"
-													[ngStyle]="{'color': taskDetail.Status !='Closed'? 'gray' : taskDetail.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
-												>
-													{{taskDetail.CountedQuantity}}
-												</div>
-											</ng-container>
-										</ng-container>
-									</div>
-								</ng-container>
-
-								<ng-container *ngIf="formGroup.get('CountType').value == 'Simple'">
-									<div
-										[ngClass]="{bold: (c.get('IDCycleCountTask')?.value == c.get('CycleCountTaskDetails').value[0]?.IDTask) &&  c.get('CycleCountTaskDetails').value[0]?.IDTask>0}"
-										[ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.Status !='Closed'? 'gray' : c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
-										class="col-qty cell clickable"
-									>
-										<ng-container *ngIf="c.get('Status').value != 'Closed'  && c.get('CycleCountTaskDetails').value[0]?.Status == 'Closed'">
-											<div (click)="setCounterForCycleCountDetail(c,c.get('CycleCountTaskDetails').value[0])">
-												{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
-											</div>
-										</ng-container>
-										<ng-container *ngIf="c.get('Status').value == 'Closed'  || c.get('CycleCountTaskDetails').value[0]?.Status != 'Closed'">
-											{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
-										</ng-container>
-									</div>
-								</ng-container>
-
-								<!-- <ng-container *ngIf="formGroup.get('CountType').value == 'Simple' && c.get('Status').value != 'Closed' && c.get('CycleCountTaskDetails').value[0].Status == 'Closed'">
-										<div  (click)="setCounterForCycleCountDetail(c,c.get('CycleCountTaskDetails')?.value?.[0])"  [ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}" class="col-qty cell clickable">
-											{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
-											<ion-icon name="checkmark-outline" color="success" *ngIf="(c.get('IDCycleCountTask').value == c.get('CycleCountTaskDetails')?.value[0]?.Id) &&  c.get('CycleCountTaskDetails')?.value[0]?.Id>0"></ion-icon>
-										</div>
-									</ng-container>
-									
-									<ng-container *ngIf="formGroup.get('CountType').value == 'Simple' && (c.get('Status').value == 'Closed' || c.get('CycleCountTaskDetails').value[0].Status != 'Closed')" >
-										<div   [ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}" class="col-qty cell clickable">
-											{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
-											<ion-icon name="checkmark-outline" color="success" *ngIf="(c.get('IDCycleCountTask').value == c.get('CycleCountTaskDetails')?.value[0]?.Id) &&  c.get('CycleCountTaskDetails')?.value[0]?.Id>0"></ion-icon>
-										</div>
-									</ng-container> -->
+							@if (formGroup.get('CountType').value == 'Validation') { @for (c of item.CycleCountTasks; track c) { @if (c.Status == 'New') {
+							<div class="col-qty cell clickable">
+								<a (click)="changeStatusTask(c, $event)">Close</a>
 							</div>
-						</ng-container>
+							} @if (c.Status != 'New') {
+							<div class="col-qty cell"></div>
+							} } } @if (formGroup.get('CountType').value == 'Simple') { @if (item.CycleCountTasks[0].Status == 'New') {
+							<div class="col-qty cell clickable">
+								<a (click)="changeStatusTask(item.CycleCountTasks[0], $event)">Close</a>
+							</div>
+							} @if (item.CycleCountTasks[0].Status != 'New') {
+							<div class="col-qty cell"></div>
+							} }
+						</div>
+						} @for (c of formGroup.get('CycleCountDetails')['controls']; track c) { @if (c.get('IsShowInModal').value == true) {
+						<div class="row">
+							<div class="col-checkbox cell" style="text-align: center">
+								<app-input-control [field]="{id:'IsCheckedModal', type : 'checkbox', form : c, }" (change)="changeSelection(c,'modal', $event)"></app-input-control>
+							</div>
+							<div class="col-name cell">
+								@if (c.get('IDItem')?.value) {
+								<div>
+									<a [routerLink]="['/item/'+c.get('IDItem').value]" (mousedown)="$event.stopPropagation()"
+										>#{{c.get('IDItem').value}} <ion-icon name="open-outline"></ion-icon
+									></a>
+									<span [title]="$safeNavigationMigration(c.get('ItemName')?.value)"> {{c.get('ItemName').value}}</span>
+								</div>
+								}
+							</div>
+							<div class="col-uom cell">{{c.get('UoMName').value}}</div>
+							<div class="col-status cell">{{c.get('Status').value}}</div>
+							@if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell">{{c.get('ZoneName').value}}</div>
+							} @if (formGroup.get('IsCountByLocation').value) {
+							<div class="col-name cell">{{c.get('LocationName').value}}</div>
+							} @if (formGroup.get('IsCountByLot').value) {
+							<div class="col-name cell">{{c.get('LotName').value}}</div>
+							}
+							<div class="col-qty cell">{{c.get('CurrentQuantity').value}}</div>
+							@if (formGroup.get('CountType').value == 'Validation') { @for (d of item.CycleCountTasks; track d) {
+							<div class="col-qty cell clickable">
+								@for (taskDetail of c.get('CycleCountTaskDetails').value; track taskDetail; let j = $index) { @if (taskDetail.IDTask == d.Id) { @if
+								(c.get('Status').value != 'Closed' && taskDetail.Status == 'Closed') {
+								<div
+									(click)="setCounterForCycleCountDetail(c,taskDetail)"
+									[ngClass]="{bold: (c.get('IDCycleCountTask').value == taskDetail.IDTask) &&  taskDetail.IDTask>0}"
+									[ngStyle]="{'color': taskDetail.Status !='Closed'? 'gray' : taskDetail.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
+								>
+									{{taskDetail.CountedQuantity}}
+								</div>
+								} @if (c.get('Status').value == 'Closed' || taskDetail.Status != 'Closed') {
+								<div
+									[ngClass]="{bold: (c.get('IDCycleCountTask').value == taskDetail.IDTask) &&  taskDetail.IDTask>0}"
+									[ngStyle]="{'color': taskDetail.Status !='Closed'? 'gray' : taskDetail.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
+								>
+									{{taskDetail.CountedQuantity}}
+								</div>
+								} } }
+							</div>
+							} } @if (formGroup.get('CountType').value == 'Simple') {
+							<div
+								[ngClass]="{bold: (c.get('IDCycleCountTask')?.value == c.get('CycleCountTaskDetails').value[0]?.IDTask) &&  c.get('CycleCountTaskDetails').value[0]?.IDTask>0}"
+								[ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.Status !='Closed'? 'gray' : c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}"
+								class="col-qty cell clickable"
+							>
+								@if (c.get('Status').value != 'Closed' && c.get('CycleCountTaskDetails').value[0]?.Status == 'Closed') {
+								<div (click)="setCounterForCycleCountDetail(c,c.get('CycleCountTaskDetails').value[0])">
+									{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
+								</div>
+								} @if (c.get('Status').value == 'Closed' || c.get('CycleCountTaskDetails').value[0]?.Status != 'Closed') {
+								{{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}} }
+							</div>
+							}
+							<!-- <ng-container *ngIf="formGroup.get('CountType').value == 'Simple' && c.get('Status').value != 'Closed' && c.get('CycleCountTaskDetails').value[0].Status == 'Closed'">
+      <div  (click)="setCounterForCycleCountDetail(c,c.get('CycleCountTaskDetails')?.value?.[0])"  [ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}" class="col-qty cell clickable">
+        {{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
+        <ion-icon name="checkmark-outline" color="success" *ngIf="(c.get('IDCycleCountTask').value == c.get('CycleCountTaskDetails')?.value[0]?.Id) &&  c.get('CycleCountTaskDetails')?.value[0]?.Id>0"></ion-icon>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="formGroup.get('CountType').value == 'Simple' && (c.get('Status').value == 'Closed' || c.get('CycleCountTaskDetails').value[0].Status != 'Closed')" >
+      <div   [ngStyle]="{'color': c.get('CycleCountTaskDetails').value[0]?.CountedQuantity != c.get('CurrentQuantity').value? 'red':'green'}" class="col-qty cell clickable">
+        {{c.get('CycleCountTaskDetails').value[0]?.CountedQuantity}}
+        <ion-icon name="checkmark-outline" color="success" *ngIf="(c.get('IDCycleCountTask').value == c.get('CycleCountTaskDetails')?.value[0]?.Id) &&  c.get('CycleCountTaskDetails')?.value[0]?.Id>0"></ion-icon>
+      </div>
+    </ng-container> -->
+						</div>
+						} }
 					</section>
 				</ion-content>
 				<ion-footer>
 					<ion-toolbar>
 						<ion-button color="warning" size="default" slot="end" (click)="updateCountedQuantity()"> {{'Update' | translate}} </ion-button>
-						<ion-button
-							size="default"
-							slot="end"
-							(click)="createAdjustment()"
-							*ngIf="checkCycleCountDetailsInModal.controls.length>0 && pageConfig.canAdd && trackChangeCountedFormGroup.controls.length == 0 "
-						>
-							{{'Create adjustment' | translate}}
-						</ion-button>
+						@if (checkCycleCountDetailsInModal.controls.length>0 && pageConfig.canAdd && trackChangeCountedFormGroup.controls.length == 0 ) {
+						<ion-button size="default" slot="end" (click)="createAdjustment()"> {{'Create adjustment' | translate}} </ion-button>
+						}
 					</ion-toolbar>
 				</ion-footer>
 			</ng-template>
@@ -312,59 +302,58 @@
 						<ion-label>{{'Other information' | translate}}</ion-label>
 					</ion-segment-button>
 				</ion-segment>
-				<ion-buttons slot="end" *ngIf="segmentView=='s1'">
-					<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canExport" (click)="export()" title="{{'Export' | translate}}">
+				@if (segmentView=='s1') {
+				<ion-buttons slot="end">
+					@if (pageConfig.canExport) {
+					<ion-button class="ion-hide-sm-down" (click)="export()" title="{{'Export' | translate}}">
 						<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 					</ion-button>
-					<ion-button
-						class="ion-hide-sm-down"
-						*ngIf="pageConfig.canImport && formGroup.get('Status').value == 'Draft'"
-						(click)="onClickImport()"
-						title="{{'Import' | translate}}"
-					>
+					} @if (pageConfig.canImport && formGroup.get('Status').value == 'Draft') {
+					<ion-button class="ion-hide-sm-down" (click)="onClickImport()" title="{{'Import' | translate}}">
 						<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 						<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="import($event)" />
 					</ion-button>
-
-					<ion-button (click)="presentModal('addRanges')" *ngIf="item?.Id > 0">
+					} @if (item?.Id > 0) {
+					<ion-button (click)="presentModal('addRanges')">
 						<ion-icon slot="start" name="search"></ion-icon>
 						{{'Filter' | translate}}
 					</ion-button>
+					}
 				</ion-buttons>
+				}
 			</ion-toolbar>
-
-			<div class="table-contain" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="table-contain">
 				<app-data-table [rows]="formGroup.get('CycleCountDetails')['controls']" [showSpinner]="pageConfig.showSpinner">
 					<datatable-empty-message subMessage="Please click add new to start...">
 						<ng-template datatable-empty-message-template>
 							<!-- <div>
-								<ion-button size="small" (click)="addLine({}, true)">
-									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-									{{ 'Add product' | translate }}
-								</ion-button>
-							</div> -->
+            <ion-button size="small" (click)="addLine({}, true)">
+              <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+              {{ 'Add product' | translate }}
+            </ion-button>
+          </div> -->
 						</ng-template>
 					</datatable-empty-message>
-
 					<datatable-column [checkbox]="true" name="" property="value">
 						<ng-template datatable-header-template>
 							<input (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
 						</ng-template>
-
 						<ng-template let-g="row" datatable-cell-template>
 							<app-input-control (change)="changeSelection(g,'main', $event)" [field]="{ id: 'IsChecked', type: 'checkbox', form: g }"> </app-input-control>
 						</ng-template>
 					</datatable-column>
 					<datatable-column class="col-id" name="No." property="#"></datatable-column>
-
 					<datatable-column class="col-name" name="Product" property="value">
 						<ng-template let-g="row" datatable-cell-template>
-							<div *ngIf="g.get('IDItem')?.value">
+							@if (g.get('IDItem')?.value) {
+							<div>
 								<a [routerLink]="['/item/'+g.get('IDItem').value]" (mousedown)="$event.stopPropagation()"
 									>#{{g.get('IDItem').value}} <ion-icon name="open-outline"></ion-icon
 								></a>
-								<span [title]="g.get('ItemName')?.value"> {{g.get('ItemName').value}}</span>
+								<span [title]="$safeNavigationMigration(g.get('ItemName')?.value)"> {{g.get('ItemName').value}}</span>
 							</div>
+							}
 						</ng-template>
 					</datatable-column>
 					<datatable-column class="col-number" name="Current quantity" property="value">
@@ -372,7 +361,6 @@
 							<app-input-control [field]="{ id: 'CurrentQuantity', type: 'span-text', form: g }"></app-input-control>
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-remark flex-break" name="Remark" property="value">
 						<ng-template let-g="row" datatable-cell-template>
 							<app-format-quantity
@@ -381,44 +369,43 @@
 							></app-format-quantity>
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-number" name="Counted quantity" property="value">
 						<ng-template let-g="row" datatable-cell-template>
 							<app-input-control [field]="{ id: 'CountedQuantity', type: 'number', form: g }" (change)="saveChangeDetail(g)"></app-input-control>
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-number" name="Counter" property="value">
 						<ng-template let-g="row" let-idx="idx" datatable-cell-template>
-							<ng-container *ngIf="item.CycleCountTasks.length>0">
-								<div *ngFor="let d of item.CycleCountTasks" class="col-qty cell clickable">
-									<ng-container *ngFor="let taskDetail of g.get('CycleCountTaskDetails')?.value; let j = index">
-										<ng-container *ngIf="taskDetail.IDTask == d.Id"> {{taskDetail.CountedQuantity}} </ng-container>
-									</ng-container>
-								</div>
-							</ng-container>
-							<ng-container *ngIf="(item.CycleCountTasks?.length ?? 0) <= 0">
-								<div class="col-qty cell" *ngIf="!formGroup.controls?._Counters?.value && formGroup.get('CountType').value =='Simple'"></div>
-								<div class="col-qty cell" *ngFor="let c of formGroup.controls?._Counters?.value"></div>
-							</ng-container>
+							@if (item.CycleCountTasks.length>0) { @for (d of item.CycleCountTasks; track d) {
+							<div class="col-qty cell clickable">
+								@for (taskDetail of g.get('CycleCountTaskDetails')?.value; track taskDetail; let j = $index) { @if (taskDetail.IDTask == d.Id) {
+								{{taskDetail.CountedQuantity}} } }
+							</div>
+							} } @if ((item.CycleCountTasks?.length ?? 0) <= 0) { @if (!formGroup.controls?._Counters?.value && formGroup.get('CountType').value =='Simple') {
+							<div class="col-qty cell"></div>
+							} @for (c of formGroup.controls?._Counters?.value; track c) {
+							<div class="col-qty cell"></div>
+							} }
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column [checkbox]="true" name="Counted" property="value">
 						<ng-template let-g="row" datatable-cell-template>
 							<app-input-control (change)="saveChangeDetail(g)" [field]="{ id: 'IsCounted', type: 'checkbox', form: g }"> </app-input-control>
 						</ng-template>
 					</datatable-column>
-
 					<datatable-column class="col-icon" name="" property="value">
 						<ng-template let-g="row" let-idx="idx" datatable-cell-template>
-							<ion-icon (click)="removeField(g,idx)" color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
+							@if (pageConfig.canEdit && pageConfig.canDelete) {
+							<ion-icon (click)="removeField(g,idx)" color="danger" name="trash"></ion-icon>
+							}
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
 			</div>
-			<div *ngIf="segmentView == 's2'">
-				<ion-row class="hr-group" *ngIf="item?.Id">
+			} @if (segmentView == 's2') {
+			<div>
+				@if (item?.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -435,9 +422,12 @@
 						<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</div>
+			}
 			<!-- Order information -->
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

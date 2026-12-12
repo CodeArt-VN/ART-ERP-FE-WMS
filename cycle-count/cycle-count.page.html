@@ -24,10 +24,19 @@
 			<datatable-column class="col-name" name="Warehouse" property="WarehouseName" [navLink]="pageConfig.pageName">
 				<ng-template datatable-filter-template>
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.BranchName" class="c-input" [ngClass]="{active: query.BranchName}" type="text" />
-					<ion-icon class="min-btn" (click)="query.BranchName=''; refresh()" *ngIf="query.BranchName" name="close-circle-outline"></ion-icon>
+					@if (query.BranchName) {
+					<ion-icon class="min-btn" (click)="query.BranchName=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</ng-template>
 			</datatable-column>
-			<datatable-column class="col-name" format="dd/MM/yyyy HH:mm" name="Count date" property="CountDate" filterControlType="date" [navLink]="pageConfig.pageName"></datatable-column>
+			<datatable-column
+				class="col-name"
+				format="dd/MM/yyyy HH:mm"
+				name="Count date"
+				property="CountDate"
+				filterControlType="date"
+				[navLink]="pageConfig.pageName"
+			></datatable-column>
 			<datatable-column class="col-status" name="Status" property="Status" [navLink]="pageConfig.pageName"></datatable-column>
 		</app-data-table>
 	</div>

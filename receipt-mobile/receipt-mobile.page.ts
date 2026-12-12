@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -14,6 +14,7 @@ import { CopyFromPurchaseOrderToReceiptModalPage } from '../../PURCHASE/copy-fro
 	selector: 'app-receipt-mobile',
 	templateUrl: 'receipt-mobile.page.html',
 	styleUrls: ['receipt-mobile.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReceiptMobilePage extends PageBase {
@@ -251,7 +252,7 @@ export class ReceiptMobilePage extends PageBase {
 
 	async createInvoice() {
 		this.env
-			.actionConfirm('createinvoice', this.selectedItems.length, this.item?.Name,this.pageConfig.pageTitle, () =>
+			.actionConfirm('createinvoice', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
 				this.pageProvider.createInvoice({
 					Ids: this.selectedItems.map((d) => d.Id),
 				})
@@ -298,12 +299,10 @@ export class ReceiptMobilePage extends PageBase {
 
 	deliveryReceipt() {
 		let ids = this.selectedItems.map((x) => x.Id);
-		this.pageProvider
-			.changeStatus({ Ids: ids, Status: 'Delivering' })
-			.then((resp) => {
-				this.env.showMessage('Status changed successfully', 'success');
-				this.refresh();
-			});
+		this.pageProvider.changeStatus({ Ids: ids, Status: 'Delivering' }).then((resp) => {
+			this.env.showMessage('Status changed successfully', 'success');
+			this.refresh();
+		});
 	}
 
 	copyToReceipt(id) {
@@ -395,7 +394,7 @@ export class ReceiptMobilePage extends PageBase {
 		this.addNewPopover.event = e;
 		this.isOpenAddNewPopover = !this.isOpenAddNewPopover;
 	}
-	
+
 	isOpenCopyPopover: boolean = false;
 	@ViewChild('copyPopover') copyPopover!: HTMLIonPopoverElement;
 	presentCopyPopover(e) {

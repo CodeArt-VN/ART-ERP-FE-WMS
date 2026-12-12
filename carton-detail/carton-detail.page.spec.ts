@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CartonDetailPage } from './carton-detail.page';
 
@@ -7,7 +7,7 @@ describe('CartonDetailPage', () => {
 	let component: CartonDetailPage;
 	let fixture: ComponentFixture<CartonDetailPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [CartonDetailPage],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import QRCode from 'qrcode';
 	selector: 'app-returned-list',
 	templateUrl: 'returned-list.page.html',
 	styleUrls: ['returned-list.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReturnedLlistPage extends PageBase {

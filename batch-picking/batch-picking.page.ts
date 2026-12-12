@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
@@ -13,6 +13,7 @@ import QRCode from 'qrcode';
 	selector: 'app-batch-picking',
 	templateUrl: 'batch-picking.page.html',
 	styleUrls: ['batch-picking.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BatchPickingPage extends PageBase {
@@ -42,8 +43,8 @@ export class BatchPickingPage extends PageBase {
 		this.query.IDStatus = '[301]';
 	}
 
-	showHighlightItem(e:any){
-		this.isHighLightItem = e.target.checked;;
+	showHighlightItem(e: any) {
+		this.isHighLightItem = e.target.checked;
 	}
 
 	preLoadData(event) {
@@ -188,7 +189,12 @@ export class BatchPickingPage extends PageBase {
 												calcUom.BaseQuantity =
 													calcUom.BaseQuantity - (qdThung * l.Item.InventoryUoM.BaseQuantity) / l.Item.InventoryUoM.AlternativeQuantity;
 
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcUom._isUnValid = true;
 												}
 											} else {
@@ -214,7 +220,12 @@ export class BatchPickingPage extends PageBase {
 
 											if (qdThung > 0) {
 												calcUom.InventoryQuantity += qdThung;
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcUom._isUnValid = true;
 												}
 
@@ -245,7 +256,12 @@ export class BatchPickingPage extends PageBase {
 												calcUom.InventoryQuantity += qdThung;
 												calcUom.BaseQuantity =
 													calcUom.BaseQuantity - (qdThung * l.Item.InventoryUoM.BaseQuantity) / l.Item.InventoryUoM.AlternativeQuantity;
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcUom._isUnValid = true;
 												}
 											}
@@ -305,7 +321,12 @@ export class BatchPickingPage extends PageBase {
 												calcWarehouseUOM.BaseQuantity =
 													calcWarehouseUOM.BaseQuantity - (qdThung * l.Item.InventoryUoM.BaseQuantity) / l.Item.InventoryUoM.AlternativeQuantity;
 
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcWarehouseUOM._isUnValid = true;
 												}
 											} else {
@@ -331,7 +352,12 @@ export class BatchPickingPage extends PageBase {
 
 											if (qdThung > 0) {
 												calcWarehouseUOM.InventoryQuantity += qdThung;
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcWarehouseUOM._isUnValid = true;
 												}
 												let leConLai = tongLeQty - (qdThung * l.Item.InventoryUoM.BaseQuantity) / l.Item.InventoryUoM.AlternativeQuantity;
@@ -343,7 +369,7 @@ export class BatchPickingPage extends PageBase {
 											let qdLe = parseInt(((uom.Quantity * l.Item.UoM.BaseQuantity) / l.Item.UoM.AlternativeQuantity).toString());
 											if (qdLe > 0 && l.Item.UoM.BaseQuantity < l.Item.UoM.AlternativeQuantity) {
 												calcWarehouseUOM.BaseQuantity += qdLe;
-												if (l.Item.UoM.Weight == 0 ) {
+												if (l.Item.UoM.Weight == 0) {
 													calcWarehouseUOM._isUnValid = true;
 												}
 												uom.Quantity = uom.Quantity - (qdLe * l.Item.UoM.AlternativeQuantity) / l.Item.UoM.BaseQuantity;
@@ -363,7 +389,12 @@ export class BatchPickingPage extends PageBase {
 												calcWarehouseUOM.InventoryQuantity += qdThung;
 												calcWarehouseUOM.BaseQuantity =
 													calcWarehouseUOM.BaseQuantity - (qdThung * l.Item.InventoryUoM.BaseQuantity) / l.Item.InventoryUoM.AlternativeQuantity;
-												if (l.Item.InventoryUoM.Length == 0 || l.Item.InventoryUoM.Weight == 0 || l.Item.InventoryUoM.Height == 0 ||  l.Item.InventoryUoM.Width == 0) {
+												if (
+													l.Item.InventoryUoM.Length == 0 ||
+													l.Item.InventoryUoM.Weight == 0 ||
+													l.Item.InventoryUoM.Height == 0 ||
+													l.Item.InventoryUoM.Width == 0
+												) {
 													calcWarehouseUOM._isUnValid = true;
 												}
 											}

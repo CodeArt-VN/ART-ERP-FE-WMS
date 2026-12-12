@@ -21,26 +21,26 @@
 </ion-header>
 
 <ion-content appScrollbarTheme appPrintFix class="A4 left" [fullscreen]="true" [ngClass]="{withFeature: pageConfig.isShowFeature}">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
 		<ion-list>
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'Waiting to process truck' | translate}}</ion-label>
-
 				<ion-button size="small" (click)="toggleDateFilter()">
 					<ion-icon slot="icon-only" [name]="query.IDStatus=='[306]' ? 'calendar-outline' : 'calendar'"></ion-icon>
 				</ion-button>
 			</ion-list-header>
 		</ion-list>
-
 		<ion-list>
-			<ion-item lines="full" *ngIf="query.IDStatus!='[306]'">
+			@if (query.IDStatus!='[306]') {
+			<ion-item lines="full">
 				<div class="c-control">
 					<label class="c-label" for="DeliveryDate">{{'Delivery date' | translate}}</label>
 					<input class="c-input" (change)="refresh()" id="DeliveryDate" type="date" [(ngModel)]="query.DeliveryDate" />
 				</div>
 			</ion-item>
-
-			<ion-item lines="full" *ngFor="let i of items">
+			} @for (i of items; track i) {
+			<ion-item lines="full">
 				<ion-checkbox slot="start" [(ngModel)]="i.isChecked"></ion-checkbox>
 				<ion-label class="ion-text-wrap">
 					<ion-text>
@@ -56,143 +56,31 @@
 					</p>
 				</ion-label>
 			</ion-item>
+			}
 		</ion-list>
-
-		<div style="position: relative; min-height: 50vh" *ngIf="pageConfig.showSpinner || !items.length">
+		@if (pageConfig.showSpinner || !items.length) {
+		<div style="position: relative; min-height: 50vh">
 			<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 		</div>
-
-		<div class="ion-padding" *ngIf="items.length && !pageConfig.showSpinner">
+		} @if (items.length && !pageConfig.showSpinner) {
+		<div class="ion-padding">
 			<div class="c-control">
 				<ion-button (click)="loadReturnedLlist()" fill="outline" expand="block" [disabled]="submitAttempt"> {{'Returned goods calculated' | translate}} </ion-button>
-
 				<label class="c-label"></label>
-
-				<ion-button *ngIf="canRecieve" (click)="confirmInboundReturn()" expand="block" [disabled]="submitAttempt">
+				@if (canRecieve) {
+				<ion-button (click)="confirmInboundReturn()" expand="block" [disabled]="submitAttempt">
 					{{'Goods receipt' | translate}} {{sheets.length}} {{'Truck' | translate}}
 				</ion-button>
+				}
 			</div>
 		</div>
+		}
 	</ion-fab>
+	}
 
 	<div style="overflow: auto">
-		<ng-container *ngFor="let s of warehouses">
-			<section class="sheet rpt" *ngIf="s.count > 1">
-				<table>
-					<thead>
-						<tr>
-							<td>
-								<div class="page-header-space"></div>
-							</td>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>
-								<div class="top-zone">
-									<table class="rpt-header" cellpadding="0" cellspacing="0">
-										<tr>
-											<td class="head-c1">{{'Unload' | translate}}:</td>
-											<td class="bol">{{s.Name}} ({{s.Phone}})</td>
-											<td class="num"></td>
-											<td class="bol"></td>
-											<td class="num">{{'Printing date' | translate}}:</td>
-											<td class="num bol ngay-hd">{{ ngayIn }}</td>
-										</tr>
-										<tr>
-											<td colspan="6" class="bol title">
-												{{'Undelivered goods list' | translate}} ({{'for' | translate}} {{s.count}} {{'Truck' | translate}})
-											</td>
-										</tr>
-									</table>
-
-									<div class="ds-san-pham">
-										<table cellpadding="0" cellspacing="0">
-											<tr class="head">
-												<td class="cen">{{'No.' | translate}}</td>
-												<td>
-													<div class="ten-sp">{{'Product name' | translate}}</div>
-												</td>
-												<td class="num">{{'Box' | translate}}</td>
-												<td class="num">{{'LCL' | translate}}</td>
-												<td class="ghi-chu cen">{{'Remark' | translate}}</td>
-											</tr>
-
-											<ng-container *ngFor="let i of s.itemList; let idx = index; ">
-												<tr *ngFor="let uom of i.UoMs; let gdx = index; ">
-													<td class="cen" [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">{{idx+1}}</td>
-													<td [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">
-														<div class="ten-sp">
-															<b *ngIf="i.ItemCode">{{i.ItemCode}}</b><b *ngIf="!i.ItemCode">{{i.IDItem}}</b>
-															- {{i.ItemName}}
-														</div>
-													</td>
-
-													<td class="num big" *ngIf="uom.IDUoM == 0">
-														<span *ngIf="uom.InventoryQuantity">{{uom.InventoryQuantity}}</span>
-													</td>
-													<td class="num big" *ngIf="uom.IDUoM == 0">
-														<span *ngIf="uom.BaseQuantity"> {{uom.BaseQuantity}} </span>
-													</td>
-
-													<td colspan="2" class="ion-text-center big" *ngIf="uom.IDUoM != 0">{{uom.Quantity}} {{uom.UoMName}}</td>
-
-													<td></td>
-												</tr>
-											</ng-container>
-										</table>
-									</div>
-
-									<div class="no-break-page">
-										<table cellpadding="0" cellspacing="0">
-											<tr>
-												<td class="">
-													<div class="line2">
-														{{'All parties please carefully check the goods and doccuments before leaving the warehouse.' | translate}} <br />
-														{{'Distributor will be held accountable for addressing further complaints' | translate}}
-													</div>
-												</td>
-											</tr>
-										</table>
-
-										<table class="chu-ky" cellpadding="0" cellspacing="0">
-											<tr>
-												<td>
-													{{'Warehouse keeper' | translate}}
-													<div class="line2">{{'Sign and write full name' | translate}}</div>
-												</td>
-												<td>
-													{{'Shipper' | translate}}
-													<div class="line2">{{'Sign and write full name' | translate}}</div>
-												</td>
-												<td>
-													{{'Sales staff' | translate}}
-													<div class="line2">{{'Sign and write full name' | translate}}</div>
-												</td>
-												<td>
-													{{'Accountant' | translate}}
-													<div class="line2">{{'Sign and write full name' | translate}}</div>
-												</td>
-											</tr>
-										</table>
-									</div>
-								</div>
-							</td>
-						</tr>
-					</tbody>
-
-					<tfoot>
-						<tr>
-							<td>
-								<div class="page-footer-space"></div>
-							</td>
-						</tr>
-					</tfoot>
-				</table>
-			</section>
-		</ng-container>
-
-		<section class="sheet rpt" *ngFor="let s of sheets">
+		@for (s of warehouses; track s) { @if (s.count > 1) {
+		<section class="sheet rpt">
 			<table>
 				<thead>
 					<tr>
@@ -208,29 +96,16 @@
 								<table class="rpt-header" cellpadding="0" cellspacing="0">
 									<tr>
 										<td class="head-c1">{{'Unload' | translate}}:</td>
-										<td class="bol">{{s.WarehouseName}} ({{s.WarehousePhone}})</td>
+										<td class="bol">{{s.Name}} ({{s.Phone}})</td>
 										<td class="num"></td>
 										<td class="bol"></td>
-										<td class="num">{{'Delivery date' | translate}}:</td>
-										<td class="num bol ngay-hd">{{s.DeliveryDateText}}</td>
+										<td class="num">{{'Printing date' | translate}}:</td>
+										<td class="num bol ngay-hd">{{ ngayIn }}</td>
 									</tr>
 									<tr>
-										<td colspan="6" class="bol title">{{'Returned goods list - Warehouse' | translate}}</td>
+										<td colspan="6" class="bol title">{{'Undelivered goods list' | translate}} ({{'for' | translate}} {{s.count}} {{'Truck' | translate}})</td>
 									</tr>
 								</table>
-
-								<table class="rpt-header rpt-nvgh-header" cellpadding="0" cellspacing="0">
-									<tbody>
-										<tr>
-											<td class="head-c1">{{'Shipper' | translate}}:</td>
-											<td class="bol">
-												{{s.Vehicle}} - {{s.ShipperName}}
-												<span *ngIf="s.ShipperPhone"> - {{s.ShipperPhone}}</span>
-											</td>
-										</tr>
-									</tbody>
-								</table>
-
 								<div class="ds-san-pham">
 									<table cellpadding="0" cellspacing="0">
 										<tr class="head">
@@ -242,28 +117,40 @@
 											<td class="num">{{'LCL' | translate}}</td>
 											<td class="ghi-chu cen">{{'Remark' | translate}}</td>
 										</tr>
-										<ng-container *ngFor="let i of s.Items; let idx = index; ">
-											<tr *ngFor="let uom of i.UoMs; let gdx = index; ">
-												<td class="cen" [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">{{idx+1}}</td>
-												<td [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">
-													<div class="ten-sp">
-														<b *ngIf="i.ItemCode">{{i.ItemCode}}</b><b *ngIf="!i.ItemCode">{{i.IDItem}}</b>
-														- {{i.ItemName}}
-													</div>
-												</td>
-												<td class="num big" *ngIf="uom.IDUoM == 0">
-													<span *ngIf="uom.InventoryQuantity">{{uom.InventoryQuantity}}</span>
-												</td>
-												<td class="num big" *ngIf="uom.IDUoM == 0">
-													<span *ngIf="uom.BaseQuantity"> {{uom.BaseQuantity}} </span>
-												</td>
-												<td colspan="2" class="ion-text-center big" *ngIf="uom.IDUoM != 0">{{uom.Quantity}} {{uom.UoMName}}</td>
-												<td></td>
-											</tr>
-										</ng-container>
+										@for (i of s.itemList; track i; let idx = $index) { @for (uom of i.UoMs; track uom; let gdx = $index) {
+										<tr>
+											@if (gdx == 0) {
+											<td class="cen" [attr.rowspan]="i.UoMs.length">{{idx+1}}</td>
+											} @if (gdx == 0) {
+											<td [attr.rowspan]="i.UoMs.length">
+												<div class="ten-sp">
+													@if (i.ItemCode) {
+													<b>{{i.ItemCode}}</b>
+													}@if (!i.ItemCode) {
+													<b>{{i.IDItem}}</b>
+													} - {{i.ItemName}}
+												</div>
+											</td>
+											} @if (uom.IDUoM == 0) {
+											<td class="num big">
+												@if (uom.InventoryQuantity) {
+												<span>{{uom.InventoryQuantity}}</span>
+												}
+											</td>
+											} @if (uom.IDUoM == 0) {
+											<td class="num big">
+												@if (uom.BaseQuantity) {
+												<span> {{uom.BaseQuantity}} </span>
+												}
+											</td>
+											} @if (uom.IDUoM != 0) {
+											<td colspan="2" class="ion-text-center big">{{uom.Quantity}} {{uom.UoMName}}</td>
+											}
+											<td></td>
+										</tr>
+										} }
 									</table>
 								</div>
-
 								<div class="no-break-page">
 									<table cellpadding="0" cellspacing="0">
 										<tr>
@@ -275,7 +162,6 @@
 											</td>
 										</tr>
 									</table>
-
 									<table class="chu-ky" cellpadding="0" cellspacing="0">
 										<tr>
 											<td>
@@ -301,7 +187,6 @@
 						</td>
 					</tr>
 				</tbody>
-
 				<tfoot>
 					<tr>
 						<td>
@@ -311,5 +196,135 @@
 				</tfoot>
 			</table>
 		</section>
+		} } @for (s of sheets; track s) {
+		<section class="sheet rpt">
+			<table>
+				<thead>
+					<tr>
+						<td>
+							<div class="page-header-space"></div>
+						</td>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>
+							<div class="top-zone">
+								<table class="rpt-header" cellpadding="0" cellspacing="0">
+									<tr>
+										<td class="head-c1">{{'Unload' | translate}}:</td>
+										<td class="bol">{{s.WarehouseName}} ({{s.WarehousePhone}})</td>
+										<td class="num"></td>
+										<td class="bol"></td>
+										<td class="num">{{'Delivery date' | translate}}:</td>
+										<td class="num bol ngay-hd">{{s.DeliveryDateText}}</td>
+									</tr>
+									<tr>
+										<td colspan="6" class="bol title">{{'Returned goods list - Warehouse' | translate}}</td>
+									</tr>
+								</table>
+								<table class="rpt-header rpt-nvgh-header" cellpadding="0" cellspacing="0">
+									<tbody>
+										<tr>
+											<td class="head-c1">{{'Shipper' | translate}}:</td>
+											<td class="bol">
+												{{s.Vehicle}} - {{s.ShipperName}} @if (s.ShipperPhone) {
+												<span> - {{s.ShipperPhone}}</span>
+												}
+											</td>
+										</tr>
+									</tbody>
+								</table>
+								<div class="ds-san-pham">
+									<table cellpadding="0" cellspacing="0">
+										<tr class="head">
+											<td class="cen">{{'No.' | translate}}</td>
+											<td>
+												<div class="ten-sp">{{'Product name' | translate}}</div>
+											</td>
+											<td class="num">{{'Box' | translate}}</td>
+											<td class="num">{{'LCL' | translate}}</td>
+											<td class="ghi-chu cen">{{'Remark' | translate}}</td>
+										</tr>
+										@for (i of s.Items; track i; let idx = $index) { @for (uom of i.UoMs; track uom; let gdx = $index) {
+										<tr>
+											@if (gdx == 0) {
+											<td class="cen" [attr.rowspan]="i.UoMs.length">{{idx+1}}</td>
+											} @if (gdx == 0) {
+											<td [attr.rowspan]="i.UoMs.length">
+												<div class="ten-sp">
+													@if (i.ItemCode) {
+													<b>{{i.ItemCode}}</b>
+													}@if (!i.ItemCode) {
+													<b>{{i.IDItem}}</b>
+													} - {{i.ItemName}}
+												</div>
+											</td>
+											} @if (uom.IDUoM == 0) {
+											<td class="num big">
+												@if (uom.InventoryQuantity) {
+												<span>{{uom.InventoryQuantity}}</span>
+												}
+											</td>
+											} @if (uom.IDUoM == 0) {
+											<td class="num big">
+												@if (uom.BaseQuantity) {
+												<span> {{uom.BaseQuantity}} </span>
+												}
+											</td>
+											} @if (uom.IDUoM != 0) {
+											<td colspan="2" class="ion-text-center big">{{uom.Quantity}} {{uom.UoMName}}</td>
+											}
+											<td></td>
+										</tr>
+										} }
+									</table>
+								</div>
+								<div class="no-break-page">
+									<table cellpadding="0" cellspacing="0">
+										<tr>
+											<td class="">
+												<div class="line2">
+													{{'All parties please carefully check the goods and doccuments before leaving the warehouse.' | translate}} <br />
+													{{'Distributor will be held accountable for addressing further complaints' | translate}}
+												</div>
+											</td>
+										</tr>
+									</table>
+									<table class="chu-ky" cellpadding="0" cellspacing="0">
+										<tr>
+											<td>
+												{{'Warehouse keeper' | translate}}
+												<div class="line2">{{'Sign and write full name' | translate}}</div>
+											</td>
+											<td>
+												{{'Shipper' | translate}}
+												<div class="line2">{{'Sign and write full name' | translate}}</div>
+											</td>
+											<td>
+												{{'Sales staff' | translate}}
+												<div class="line2">{{'Sign and write full name' | translate}}</div>
+											</td>
+											<td>
+												{{'Accountant' | translate}}
+												<div class="line2">{{'Sign and write full name' | translate}}</div>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+				<tfoot>
+					<tr>
+						<td>
+							<div class="page-footer-space"></div>
+						</td>
+					</tr>
+				</tfoot>
+			</table>
+		</section>
+		}
 	</div>
 </ion-content>

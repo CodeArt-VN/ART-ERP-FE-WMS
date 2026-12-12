@@ -1,6 +1,7 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-buttons *ngIf="segmentView.Page == 'Inventory'">
+		@if (segmentView.Page == 'Inventory') {
+		<ion-buttons>
 			<ion-button (click)="isAdjust = !isAdjust">
 				<label> {{ 'Adjustment' | translate }}</label>
 			</ion-button>
@@ -8,14 +9,17 @@
 				<label> {{ 'Create adjustment' | translate }}</label>
 			</ion-button>
 		</ion-buttons>
+		}
 	</app-toolbar>
-	<div class="withFeature left" [ngClass]="{withFeature: pageConfig.isShowFeature}" *ngIf="pageConfig.isShowSearch">
+	@if (pageConfig.isShowSearch) {
+	<div class="withFeature left" [ngClass]="{withFeature: pageConfig.isShowFeature}">
 		<section class="table">
 			<header class="bold">
 				<div class="col-checkbox cell"></div>
 				<div class="col-name cell">
-					{{'Search info' | translate}}
-					<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="optionQuery.Keyword" name="search" color="primary"></ion-icon>
+					{{'Search info' | translate}} @if (optionQuery.Keyword) {
+					<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+					}
 				</div>
 			</header>
 			<form (submit)="preLoadData(null)" action="#">
@@ -23,18 +27,21 @@
 					<div class="col-checkbox cell"></div>
 					<div class="cell">
 						<input [ngModelOptions]="{standalone: true}" [(ngModel)]="optionQuery.Keyword" class="c-input" [ngClass]="{active: optionQuery.Keyword}" type="text" />
-						<ion-icon class="min-btn" (click)="optionQuery.Keyword=''; preLoadData(null)" *ngIf="optionQuery.Keyword" name="close-circle-outline"></ion-icon>
+						@if (optionQuery.Keyword) {
+						<ion-icon class="min-btn" (click)="optionQuery.Keyword=''; preLoadData(null)" name="close-circle-outline"></ion-icon>
+						}
 					</div>
 					<button mat-raised-button type="submit" style="display: none">Search</button>
 				</header>
 			</form>
 		</section>
 	</div>
+	}
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="left" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
+	@if (pageConfig.isShowFeature) {
 	<ion-fab
-		*ngIf="pageConfig.isShowFeature"
 		[ngClass]="{withSearch: pageConfig.isShowSearch,'ion-hide-md-down': pageConfig.isSubActive}"
 		class="feature no-print"
 		vertical="bottom"
@@ -42,9 +49,11 @@
 		slot="fixed"
 	>
 		<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-		<div *ngIf="pageConfig.showSpinner==false">
+		@if (pageConfig.showSpinner==false) {
+		<div>
 			<div class="ion-padding" style="padding-bottom: 0">
-				<div class="c-control" *ngIf="formGroup.get('Id').value>0">
+				@if (formGroup.get('Id').value>0) {
+				<div class="c-control">
 					<app-form-control
 						[field]="{branchConfig:{selectedBranch:this.formGroup.get('IDBranch').value, showingMode:'showSelectedAndChildren'},
             id: 'IDBranchItemInBranch', label: 'Branch', type: 'ng-select-branch',dataSource:branchList, form: formGroup,bindLabel:'Name',bindValue:'Id',clearable:true}"
@@ -52,44 +61,43 @@
 					>
 					</app-form-control>
 				</div>
+				}
 			</div>
 			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Information' | translate}}</ion-label>
 				</ion-list-header>
 				<ion-list>
-					<ng-container *ngFor="let i of optionGroup">
-						<ion-item
-							*ngIf="(formGroup.get('IsInventoryItem').value && i.Code =='Inventory') || i.Code !='Inventory' "
-							[color]="segmentView.Page == i.Code? 'primary': '' "
-							button
-							detail="true"
-							lines="full"
-							class="clickable"
-							(click)="loadNode(i)"
-						>
-							<ion-label class="ion-text-wrap">
-								<h3>{{i.Name}}</h3>
-							</ion-label>
-						</ion-item>
-					</ng-container>
+					@for (i of optionGroup; track i) { @if ((formGroup.get('IsInventoryItem').value && i.Code =='Inventory') || i.Code !='Inventory' ) {
+					<ion-item [color]="segmentView.Page == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
+						<ion-label class="ion-text-wrap">
+							<h3>{{i.Name}}</h3>
+						</ion-label>
+					</ion-item>
+					} }
 				</ion-list>
 			</div>
 			<div class="ion-padding" style="padding-bottom: 0"></div>
 		</div>
+		}
 	</ion-fab>
+	}
 	<ion-grid fixed class="grid-parent">
 		<ion-row>
 			<ion-col size="12">
 				<div class="ion-padding" style="min-width: 300px">
-					<app-page-title class="ion-margin-bottom" *ngIf="selectedOption" icon="cog-outline" color="primary" [title]="selectedOption.Name"> </app-page-title>
+					@if (selectedOption) {
+					<app-page-title class="ion-margin-bottom" icon="cog-outline" color="primary" [title]="selectedOption.Name"> </app-page-title>
+					}
 					<div id="ng-select-header" style="position: absolute; z-index: 30005"></div>
 					<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					<div class="main-view" *ngIf="pageConfig?.showSpinner == false">
+					@if (pageConfig?.showSpinner == false) {
+					<div class="main-view">
 						<div class="row-full shadow full-screen ion-padding">
 							<ion-grid fixed class="grid-child">
 								<div>
-									<div id="generalInformation" *ngIf="segmentView.Page == 'GeneralInformation'">
+									@if (segmentView.Page == 'GeneralInformation') {
+									<div id="generalInformation">
 										<div class="ion-padding">
 											<ion-grid fixed>
 												<form [formGroup]="formGroup">
@@ -107,34 +115,29 @@
 															<app-form-control [field]="{id: 'Code', type: 'text', form: formGroup }" (change)="saveChange()">
 																<small label>{{'from vendor' | translate}}</small>
 															</app-form-control>
-
 															<app-form-control [field]="{id: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"> </app-form-control>
-
 															<app-form-control
 																[field]="{id: 'ForeignName', label: 'English name', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
+															@if (pageConfig.canChangeBranch) {
 															<app-form-control
-																*ngIf="pageConfig.canChangeBranch"
 																[field]="{id: 'IDBranch', label: 'Branch', type: 'ng-select-branch',dataSource:branchList, form: formGroup,bindLabel:'Name',bindValue:'Id',clearable:true}"
 																(controlChange)="changeIDBranch($event)"
 															>
 															</app-form-control>
-
+															}
 															<app-form-control
 																[field]="{id: 'Expiry', label: 'Shelf life from manufactured date', type: 'number', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'ExpiryUnit', label: 'Unit', type: 'select', form: formGroup,  dataSource: ExpiryUnitList,  bindLabel: 'Name',  bindValue: 'Code' }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'IsInventoryItem', label: 'Goods for storage', type: 'checkbox', form: formGroup }"
 																(change)="branchSelected ? saveItemInBranch() : saveChange()"
@@ -160,18 +163,14 @@
 																	type="checkbox"
 																/>
 																<label class="c-label checkbox" for="IsDisabled"
-																	>{{'Stop-using product' | translate}}
-																	<span
-																		*ngIf="!formGroup.controls.IsDisabled.valid && !formGroup.controls.IsDisabled.pending && (formGroup.controls.IsDisabled.dirty || submitAttempt)"
-																		ion-text
-																		color="danger"
-																		>(*)</span
-																	>
+																	>{{'Stop-using product' | translate}} @if (!formGroup.controls.IsDisabled.valid &&
+																	!formGroup.controls.IsDisabled.pending && (formGroup.controls.IsDisabled.dirty || submitAttempt)) {
+																	<span ion-text color="danger">(*)</span>
+																	}
 																</label>
 															</div>
 														</ion-col>
 													</ion-row>
-
 													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
@@ -186,7 +185,6 @@
 															</app-form-control>
 														</ion-col>
 													</ion-row>
-
 													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
@@ -199,27 +197,23 @@
 																(change)="changeIndustry($event)"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Division', label: 'Division', type: 'ng-select', form: formGroup,  dataSource: DivisionList,  bindLabel: 'Name',  bindValue: 'Code', clearable: true, appendTo:'#ng-select-header' }"
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'IDItemGroup', label: 'Belonged to group', type: 'ng-select', form: formGroup,  dataSource: itemGroupList,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header',
                                   treeConfig:{searchFnDefault:true,isTree:true, isCollapsed:true}}"
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'ItemType', label: 'Product type', type: 'ng-select', form: formGroup,  dataSource: ItemTypeList,  bindLabel: 'Name',  bindValue: 'Code', appendTo:'#ng-select-header' ,
                                 treeConfig:{searchFnDefault:true,isTree:true,isCollapsed : true}}"
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'IDCartonGroup', label: 'Carton group', type: 'ng-select', form: formGroup,  dataSource: cartonGroupList,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
@@ -227,7 +221,6 @@
 															</app-form-control>
 														</ion-col>
 													</ion-row>
-
 													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
@@ -240,7 +233,6 @@
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'IDPurchaseTaxDefinition', label: 'Purchase Tax', type: 'ng-select', form: formGroup,  dataSource: inputTaxList,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																(change)="branchSelected ? saveItemInBranch() : saveChange();"
@@ -248,7 +240,6 @@
 															</app-form-control>
 														</ion-col>
 													</ion-row>
-
 													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
@@ -261,13 +252,11 @@
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'SerialNumberEnd', label: 'End', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'SerialNumberNext', label: 'Next', type: 'text', form: formGroup }"
 																(change)="saveChange()"
@@ -275,7 +264,6 @@
 															</app-form-control>
 														</ion-col>
 													</ion-row>
-
 													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
@@ -288,55 +276,46 @@
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable1', label: 'Lottable1', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable2', label: 'Lottable2', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable3', label: 'Lottable3', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable4', label: 'Lottable4', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable5', label: 'Lottable5', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable6', label: 'Lottable6', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable7', label: 'Lottable7', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable8', label: 'Lottable8', type: 'text', form: formGroup }"
 																(change)="saveChange()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'Lottable9', label: 'Lottable9', type: 'text', form: formGroup }"
 																(change)="saveChange()"
@@ -378,7 +357,8 @@
 														</ion-col>
 													</ion-row>
 													<!-- Other information -->
-													<ion-row class="hr-group" *ngIf="item.Id || selectedBranch">
+													@if (item.Id || selectedBranch) {
+													<ion-row class="hr-group">
 														<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 															<ion-list-header class="ion-no-padding">
 																<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -395,7 +375,6 @@
 															<app-form-control
 																[field]="{id: 'ModifiedDate', type: 'span-datetime', label: 'Last modified date', form: formGroup }"
 															></app-form-control>
-
 															<app-form-control
 																[field]="{id:'IDBranch', type : 'branch-breadcrumbs', label: 'Branch', form : formGroup, dataSource:env.branchList }"
 															></app-form-control>
@@ -405,21 +384,25 @@
 															></app-form-control>
 														</ion-col>
 													</ion-row>
+													}
 												</form>
 											</ion-grid>
 										</div>
 									</div>
-									<div id="uom" *ngIf="segmentView.Page == 'UnitSpecification'">
+									} @if (segmentView.Page == 'UnitSpecification') {
+									<div id="uom">
 										<div class="table-contain" id="unit-specification">
 											<section class="table" style="min-width: 1320px">
 												<header class="bold" style="padding-right: 0">
 													<div class="col-checkbox cell">{{'Original unit' | translate}}</div>
 													<div class="col-checkbox cell">{{'Odd unit' | translate}}</div>
-													<div class="col-checkbox cell" *ngIf="formGroup.get('IsPurchaseItem').value" style="padding: 0 !important">
-														{{'Purchase' | translate}}
-													</div>
-													<div class="col-checkbox cell" *ngIf="formGroup.get('IsInventoryItem').value">{{'warehousing' | translate}}</div>
-													<div class="col-checkbox cell" *ngIf="formGroup.get('IsSalesItem').value">{{'Sales' | translate}}</div>
+													@if (formGroup.get('IsPurchaseItem').value) {
+													<div class="col-checkbox cell" style="padding: 0 !important">{{'Purchase' | translate}}</div>
+													} @if (formGroup.get('IsInventoryItem').value) {
+													<div class="col-checkbox cell">{{'warehousing' | translate}}</div>
+													} @if (formGroup.get('IsSalesItem').value) {
+													<div class="col-checkbox cell">{{'Sales' | translate}}</div>
+													}
 													<div class="col1 cell">{{'Every' | translate}}</div>
 													<div class="col2 cell">{{'Unit' | translate}}</div>
 													<div class="col3 cell">=</div>
@@ -430,35 +413,41 @@
 													<div class="col7 cell">{{'High' | translate}}</div>
 													<div class="col8 cell">{{'Weight (kg)' | translate}}</div>
 													<div class="col2 cell">{{'Barcode' | translate}}</div>
-													<div class="col3 cell" *ngIf="pageConfig.canDeleteUoM && pageConfig.canEditTrans"></div>
+													@if (pageConfig.canDeleteUoM && pageConfig.canEditTrans) {
+													<div class="col3 cell"></div>
+													}
 												</header>
-												<div class="row" [ngClass]="{odd: j % 2 != 0 }" *ngFor="let i of formGroup.get('ItemUoMs')['controls']; let j = index;">
+												@for (i of formGroup.get('ItemUoMs')['controls']; track i; let j = $index) {
+												<div class="row" [ngClass]="{odd: j % 2 != 0 }">
 													<ng-container [formGroup]="i">
 														<div class="col-checkbox cell">
+															@if (i.get('Id').value) {
 															<ion-checkbox
-																*ngIf="i.get('Id').value"
 																[checked]="i.controls['IsBaseUoM'].value"
 																(ionChange)="changeBaseUoM(i)"
 																formControlName="IsBaseUoM"
 															></ion-checkbox>
+															}
 														</div>
 														<div class="col-checkbox cell">
+															@if (i.get('Id').value) {
 															<ion-checkbox
-																*ngIf="i.get('Id').value"
 																[checked]="i.controls['IsBaseUoM'].value"
 																(ionChange)="changeBaseUoM(i)"
 																formControlName="IsBaseUoM"
 															></ion-checkbox>
+															}
 														</div>
-														<div class="col-checkbox cell" *ngIf="formGroup.get('IsPurchaseItem').value">
+														@if (formGroup.get('IsPurchaseItem').value) {
+														<div class="col-checkbox cell">
 															<ion-checkbox
 																(ionChange)="changeFGUoM($event,i,'PurchasingUoM')"
 																[disabled]="!pageConfig.canEditUoM || submitAttempt || formGroup.get('PurchasingUoM').value == i.get('Id').value || !i.get('Id').value"
 																[checked]="formGroup.get('PurchasingUoM').value == i.get('Id').value"
 															></ion-checkbox>
 														</div>
-
-														<div class="col-checkbox cell" *ngIf="formGroup.get('IsInventoryItem').value">
+														} @if (formGroup.get('IsInventoryItem').value) {
+														<div class="col-checkbox cell">
 															<ion-checkbox
 																[disabled]="!pageConfig.canEditUoM || submitAttempt || formGroup.get('InventoryUoM').value ==i.get('Id').value|| !i.get('Id').value"
 																(ionChange)="changeFGUoM($event,i,'InventoryUoM')"
@@ -466,23 +455,23 @@
 															>
 															</ion-checkbox>
 														</div>
-
-														<div class="col-checkbox cell" *ngIf="formGroup.get('IsSalesItem').value">
+														} @if (formGroup.get('IsSalesItem').value) {
+														<div class="col-checkbox cell">
 															<ion-checkbox
 																(ionChange)="changeFGUoM($event,i,'SalesUoM')"
 																[disabled]="!pageConfig.canEditUoM || submitAttempt || formGroup.get('SalesUoM').value == i.get('Id').value|| !i.get('Id').value"
 																[checked]="formGroup.get('SalesUoM').value == i.get('Id').value"
 															></ion-checkbox>
 														</div>
-
+														}
 														<div class="col1 cell">
+															@if (!i.get('IsBaseUoM').value) {
 															<app-input-control
-																*ngIf="!i.get('IsBaseUoM').value"
 																[field]="{id:'AlternativeQuantity',label:'Alternative quantity',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
-
 														<div class="col2 cell">
 															<app-input-control
 																(change)="changedUoM($event, i)"
@@ -490,64 +479,71 @@
 															></app-input-control>
 														</div>
 														<div class="col3 cell">
-															<span *ngIf="!i.get('IsBaseUoM').value">=</span>
+															@if (!i.get('IsBaseUoM').value) {
+															<span>=</span>
+															}
 														</div>
 														<div class="col4 cell">
+															@if (!i.get('IsBaseUoM').value) {
 															<app-input-control
-																*ngIf="!i.get('IsBaseUoM').value"
 																[field]="{id:'BaseQuantity',label:'Base quantity',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
 														<div class="col2 cell">
-															<span *ngIf="!i.get('IsBaseUoM').value">{{baseUomName}}</span>
+															@if (!i.get('IsBaseUoM').value) {
+															<span>{{baseUomName}}</span>
+															}
 														</div>
-
 														<div class="col5 cell">
+															@if (i.get('Id').value) {
 															<app-input-control
-																*ngIf="i.get('Id').value"
 																[field]="{id:'Length',label:'Length',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
-
 														<div class="col6 cell">
-															<app-input-control
-																*ngIf="i.get('Id').value"
-																[field]="{id:'Width',label:'Width',type:'number',form:i}"
-																(change)="saveUoM(i)"
-															></app-input-control>
+															@if (i.get('Id').value) {
+															<app-input-control [field]="{id:'Width',label:'Width',type:'number',form:i}" (change)="saveUoM(i)"></app-input-control>
+															}
 														</div>
-
 														<div class="col7 cell">
+															@if (i.get('Id').value) {
 															<app-input-control
-																*ngIf="i.get('Id').value"
 																[field]="{id:'Height',label:'Height',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
 														<div class="col8 cell">
+															@if (i.get('Id').value) {
 															<app-input-control
-																*ngIf="i.get('Id').value"
 																[field]="{id:'Weight',label:'Weight',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
-
 														<div class="col2 cell">
+															@if (i.get('Id').value) {
 															<app-input-control
-																*ngIf="i.get('Id').value"
 																[field]="{id:'Barcode',label:'Barcode',type:'number',form:i}"
 																(change)="saveUoM(i)"
 															></app-input-control>
+															}
 														</div>
-														<div class="col3 cell" *ngIf="pageConfig.canDeleteUoM && pageConfig.canEditTrans">
+														@if (pageConfig.canDeleteUoM && pageConfig.canEditTrans) {
+														<div class="col3 cell">
 															<ion-icon color="danger" (click)="deleteUoM(i)" class="min-btn" name="trash-outline"></ion-icon>
 														</div>
+														}
 													</ng-container>
 												</div>
+												}
 											</section>
-											<div class="row" *ngIf="(pageConfig.canAddUoM && pageConfig.canEditTrans && this.formGroup.get('ItemUoMs').valid) && this.id">
+											@if ((pageConfig.canAddUoM && pageConfig.canEditTrans && this.formGroup.get('ItemUoMs').valid) && this.id) {
+											<div class="row">
 												<div class="cell">
 													<ion-button fill="clear" size="small" (click)="checkingUoMBeforeAdd()">
 														<ion-icon slot="start" name="add-circle-outline"></ion-icon>
@@ -555,121 +551,137 @@
 													</ion-button>
 												</div>
 											</div>
+											}
 										</div>
 									</div>
-									<div id="price" *ngIf="segmentView.Page == 'UnitPrice'">
+									} @if (segmentView.Page == 'UnitPrice') {
+									<div id="price">
 										<ion-grid fixed>
 											<ion-row>
 												<ion-col size="12">
 													<div class="table-contain">
 														<section class="table" style="min-width: 700px">
-															<ng-container *ngFor="let i of priceList; let j = index;">
-																<header class="bold" style="padding: 0">
-																	<div class="col-id cell">
-																		<a [routerLink]="['/price-list/'+i.Id]">{{i.Id}}</a>
-																	</div>
-																	<div class="col-item cell">{{i.Name}}</div>
-																	<div class="col-uom cell">{{'Unit' | translate}}</div>
-																	<div class="col-price cell">{{i.PrimaryDefaultCurrency}}</div>
-																	<div class="col-price cell">{{i.PrimaryDefaultCurrency1}}</div>
-																	<div class="col-price cell">{{i.PrimaryDefaultCurrency2}}</div>
-																	<div class="col-id cell" *ngIf="pageConfig.canEditPrice"></div>
-																	<div class="col-id cell" *ngIf="pageConfig.canEditPrice"></div>
-																</header>
-																<div class="row" [ngClass]="{border_: k==0 }" *ngFor="let p of i.Prices; let k = index;">
-																	<div class="col-id cell"></div>
-																	<div class="col-item cell"></div>
-																	<div class="col-uom cell">
-																		<ion-text color="primary"><b>{{p._UoM.Name}}</b></ion-text>
-																	</div>
-																	<div class="col-price cell">
-																		<span *ngIf="!p.Id">-</span
-																		><input
-																			*ngIf="p.Id"
-																			class="c-input"
-																			[disabled]="!pageConfig.canEditPrice || !p.IsManual"
-																			(change)="savePriceDetail(p)"
-																			mask="separator.4"
-																			thousandSeparator=","
-																			[allowNegativeNumbers]="false"
-																			type="tel"
-																			[(ngModel)]="p.Price"
-																		/>
-																	</div>
-																	<div class="col-price cell">
-																		<span *ngIf="!p.Id">-</span
-																		><input
-																			*ngIf="p.Id"
-																			class="c-input"
-																			[disabled]="!pageConfig.canEditPrice || !p.IsManual"
-																			(change)="savePriceDetail(p)"
-																			mask="separator.4"
-																			thousandSeparator=","
-																			[allowNegativeNumbers]="false"
-																			type="tel"
-																			[(ngModel)]="p.Price1"
-																		/>
-																	</div>
-																	<div class="col-price cell">
-																		<span *ngIf="!p.Id">-</span
-																		><input
-																			*ngIf="p.Id"
-																			class="c-input"
-																			[disabled]="!pageConfig.canEditPrice || !p.IsManual"
-																			(change)="savePriceDetail(p)"
-																			mask="separator.4"
-																			thousandSeparator=","
-																			[allowNegativeNumbers]="false"
-																			type="tel"
-																			[(ngModel)]="p.Price2"
-																		/>
-																	</div>
-																	<div class="col-id cell" (click)="changeManualPrice(p)" *ngIf="pageConfig.canEditPrice">
-																		<ion-icon
-																			[color]="p.IsManual?'danger':'success'"
-																			class="min-btn"
-																			[name]="p.Id? (p.IsManual?'lock-open':'lock-closed') : 'pencil'"
-																		></ion-icon>
-																	</div>
-																	<div class="col-id cell" *ngIf="pageConfig.canEditPrice">
-																		<ion-icon
-																			color="danger"
-																			class="min-btn"
-																			name="trash-outline"
-																			*ngIf="p.Id"
-																			(click)="deletePriceDetail(p)"
-																		></ion-icon>
-																	</div>
+															@for (i of priceList; track i; let j = $index) {
+															<header class="bold" style="padding: 0">
+																<div class="col-id cell">
+																	<a [routerLink]="['/price-list/'+i.Id]">{{i.Id}}</a>
 																</div>
-																<div class="ion-padding"></div>
-															</ng-container>
+																<div class="col-item cell">{{i.Name}}</div>
+																<div class="col-uom cell">{{'Unit' | translate}}</div>
+																<div class="col-price cell">{{i.PrimaryDefaultCurrency}}</div>
+																<div class="col-price cell">{{i.PrimaryDefaultCurrency1}}</div>
+																<div class="col-price cell">{{i.PrimaryDefaultCurrency2}}</div>
+																@if (pageConfig.canEditPrice) {
+																<div class="col-id cell"></div>
+																} @if (pageConfig.canEditPrice) {
+																<div class="col-id cell"></div>
+																}
+															</header>
+															@for (p of i.Prices; track p; let k = $index) {
+															<div class="row" [ngClass]="{border_: k==0 }">
+																<div class="col-id cell"></div>
+																<div class="col-item cell"></div>
+																<div class="col-uom cell">
+																	<ion-text color="primary"><b>{{p._UoM.Name}}</b></ion-text>
+																</div>
+																<div class="col-price cell">
+																	@if (!p.Id) {
+																	<span>-</span>
+																	}@if (p.Id) {
+																	<input
+																		class="c-input"
+																		[disabled]="!pageConfig.canEditPrice || !p.IsManual"
+																		(change)="savePriceDetail(p)"
+																		mask="separator.4"
+																		thousandSeparator=","
+																		[allowNegativeNumbers]="false"
+																		type="tel"
+																		[(ngModel)]="p.Price"
+																	/>
+																	}
+																</div>
+																<div class="col-price cell">
+																	@if (!p.Id) {
+																	<span>-</span>
+																	}@if (p.Id) {
+																	<input
+																		class="c-input"
+																		[disabled]="!pageConfig.canEditPrice || !p.IsManual"
+																		(change)="savePriceDetail(p)"
+																		mask="separator.4"
+																		thousandSeparator=","
+																		[allowNegativeNumbers]="false"
+																		type="tel"
+																		[(ngModel)]="p.Price1"
+																	/>
+																	}
+																</div>
+																<div class="col-price cell">
+																	@if (!p.Id) {
+																	<span>-</span>
+																	}@if (p.Id) {
+																	<input
+																		class="c-input"
+																		[disabled]="!pageConfig.canEditPrice || !p.IsManual"
+																		(change)="savePriceDetail(p)"
+																		mask="separator.4"
+																		thousandSeparator=","
+																		[allowNegativeNumbers]="false"
+																		type="tel"
+																		[(ngModel)]="p.Price2"
+																	/>
+																	}
+																</div>
+																@if (pageConfig.canEditPrice) {
+																<div class="col-id cell" (click)="changeManualPrice(p)">
+																	<ion-icon
+																		[color]="p.IsManual?'danger':'success'"
+																		class="min-btn"
+																		[name]="p.Id? (p.IsManual?'lock-open':'lock-closed') : 'pencil'"
+																	></ion-icon>
+																</div>
+																} @if (pageConfig.canEditPrice) {
+																<div class="col-id cell">
+																	@if (p.Id) {
+																	<ion-icon color="danger" class="min-btn" name="trash-outline" (click)="deletePriceDetail(p)"></ion-icon>
+																	}
+																</div>
+																}
+															</div>
+															}
+															<div class="ion-padding"></div>
+															}
 														</section>
 													</div>
 												</ion-col>
 											</ion-row>
 										</ion-grid>
 									</div>
-									<div id="pictures" *ngIf="segmentView.Page == 'Pictures'">
+									} @if (segmentView.Page == 'Pictures') {
+									<div id="pictures">
 										<div class="ion-padding">
 											<ion-grid fixed>
 												<ion-row>
-													<ion-col size="12" size-sm="6" size-md="6" size-lg="4" size-xl="3" *ngFor="let i of item.ItemUoMs; let j = index;">
+													@for (i of item.ItemUoMs; track i; let j = $index) {
+													<ion-col size="12" size-sm="6" size-md="6" size-lg="4" size-xl="3">
 														<div class="image-box">
 															<img class="img" [src]="i.Image" (error)="img.src = 'assets/undraw_no_data_qbuo.svg'" #img />
-
 															<div class="image-title">{{i.Name}}</div>
 														</div>
 													</ion-col>
+													}
 												</ion-row>
 											</ion-grid>
 										</div>
 									</div>
-									<div id="goodsOwner" *ngIf="segmentView.Page == 'GoodsOwner'">
+									} @if (segmentView.Page == 'GoodsOwner') {
+									<div id="goodsOwner">
 										<div class="ion-padding">
 											<ion-grid fixed>
 												<form [formGroup]="formGroup">
 													<ng-container formArrayName="WMS_ItemInWarehouseConfig">
-														<ion-row class="hr-group" *ngFor="let config of formGroup.get('WMS_ItemInWarehouseConfig')['controls']; let i=index">
+														@for (config of formGroup.get('WMS_ItemInWarehouseConfig')['controls']; track config; let i = $index) {
+														<ion-row class="hr-group">
 															<ng-container [formGroup]="config">
 																<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
 																	<ion-list-header class="ion-no-padding">
@@ -692,79 +704,66 @@
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'PutawayZone', label: 'Putaway zone', type: 'ng-select', form: config,  dataSource: config.get('_zoneList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'Rotation', label: 'Rotation', type: 'ng-select', form: config,  dataSource: RotationList,  bindLabel: 'Name',  bindValue: 'Code', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'RotateBy', label: 'RotateBy', type: 'ng-select', form: config,  dataSource: RotateByList,  bindLabel: 'Name',  bindValue: 'Code', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'MaxPalletsPerZone', label: 'Max pallets/Zone', type: 'text', form: config }"
 																		(change)="saveChange()"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'StackLimit', label: 'StackLimit', type: 'number', form: config }"
 																		(change)="saveChange()"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'PutawayStrategy', label: 'Arrange goods into warehouse', type: 'ng-select', form: config,  dataSource:config.get('_putawayStrategyList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'AllocationStrategy', label: 'Goods pick-up assignment', type: 'ng-select', form: config,  dataSource: config.get('_allocationStrategyList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'PutawayLocation', label: 'PutawayLocation', type: 'ng-select', form: config,  dataSource: config.get('_locationList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'InboundQCLocation', label: 'Inbound QC location', type: 'ng-select', form: config,  dataSource: config.get('_locationList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'ReturnLocation', label: 'Return location', type: 'ng-select', form: config,  dataSource: config.get('_locationList').value,  bindLabel: 'Name',  bindValue: 'Id', appendTo:'#ng-select-header' }"
 																		(change)="saveChange();"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'MinimumInventoryLevel', label: 'Min inventory', type: 'number', form: config }"
 																		(change)="saveChange()"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'MaximumInventoryLevel', label: 'Max inventory', type: 'number', form: config }"
 																		(change)="saveChange()"
 																	>
 																	</app-form-control>
-
 																	<app-form-control
 																		[field]="{id: 'IsAllowConsolidation', label: 'Allow to gather LCL goods', type: 'checkbox', form: config }"
 																		(change)="saveChange()"
@@ -773,19 +772,23 @@
 																</ion-col>
 															</ng-container>
 														</ion-row>
+														}
 													</ng-container>
 												</form>
-												<ion-row class="hr-group" *ngIf="this.id && formGroup.get('WMS_ItemInWarehouseConfig').valid">
+												@if (this.id && formGroup.get('WMS_ItemInWarehouseConfig').valid) {
+												<ion-row class="hr-group">
 													<ion-col size="12" size-md="12" size-lg="12" size-xl="4" offset-xl="4">
 														<ion-button [disabled]="!(pageConfig.canEdit || pageConfig.canAdd)" (click)="addConfig({})">
 															{{'Add goods owner' | translate}}
 														</ion-button>
 													</ion-col>
 												</ion-row>
+												}
 											</ion-grid>
 										</div>
 									</div>
-									<div id="planningData" *ngIf="segmentView.Page == 'PlanningData'">
+									} @if (segmentView.Page == 'PlanningData') {
+									<div id="planningData">
 										<div class="ion-padding">
 											<ion-grid fixed>
 												<form [formGroup]="formGroup">
@@ -801,13 +804,11 @@
 																(change)="saveItemInBranch()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'InventoryLevelMinimum', label: 'Minimum', type: 'number', form: formGroup }"
 																(change)="saveItemInBranch()"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'InventoryLevelMaximum', label: 'Maximum', type: 'number', form: formGroup }"
 																(change)="saveItemInBranch()"
@@ -827,43 +828,36 @@
 																(controlChange)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'ProcurementMethod', label: 'Procurement Method', type: 'ng-select', form: formGroup,  dataSource: ProcurementMethodList,  bindLabel: 'Name',  bindValue: 'Code', placeholder:'Search', appendTo:'#ng-select-header'}"
 																(controlChange)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																(change)="saveItemInBranch()"
 																[field]="{id:'OrderInterval', label: 'Order interval', type : 'ng-select-async', dataSource: _orderIntervalDataSource, bindLabel: 'Name', bindValue: 'Name', form: formGroup}"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'OrderMultiple', label: 'Order Multiple', type: 'number', form: formGroup}"
 																(change)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'MinimumOrderQty', label: 'Minimum Order Qty', type: 'number', form: formGroup}"
 																(change)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'CheckingRule', label: 'Checking Rule', type: 'number', form: formGroup}"
 																(change)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'LeadTime', label: 'Lead Time', type: 'number', form: formGroup}"
 																(change)="saveItemInBranch();"
 															>
 															</app-form-control>
-
 															<app-form-control
 																[field]="{id: 'ToleranceDays', label: 'Tolerance Days', type: 'number', form: formGroup}"
 																(change)="saveItemInBranch();"
@@ -879,32 +873,29 @@
 														</ion-col>
 														<ion-col size-sm="12" size-md="12" size-xl="6">
 															<!-- <ion-row>
-																<ion-col size="12" size-sm size-xl="12">
-																	<app-form-control
-																		[field]="{id: 'OrderMultiple', label: 'Order Multiple', type: 'number', form: formGroup}"
-																		(change)="saveItemInBranch();"
-																	>
-																	</app-form-control>
-
-																	<app-form-control
-																		[field]="{id: 'MinimumOrderQty', label: 'Minimum Order Qty', type: 'number', form: formGroup}"
-																		(change)="saveItemInBranch();"
-																	>
-																	</app-form-control>
-																	<app-form-control
-																		[field]="{id: 'LeadTime', label: 'Lead Time', type: 'number', form: formGroup}"
-																		(change)="saveItemInBranch();"
-																	>
-																	</app-form-control>
-
-																	<app-form-control
-																		[field]="{id: 'ToleranceDays', label: 'Tolerance Days', type: 'number', form: formGroup}"
-																		(change)="saveItemInBranch();"
-																	>
-																	</app-form-control>
-																</ion-col>
-																
-															</ion-row> -->
+                                            <ion-col size="12" size-sm size-xl="12">
+                                              <app-form-control
+                                                [field]="{id: 'OrderMultiple', label: 'Order Multiple', type: 'number', form: formGroup}"
+                                                (change)="saveItemInBranch();"
+                                                >
+                                              </app-form-control>
+                                              <app-form-control
+                                                [field]="{id: 'MinimumOrderQty', label: 'Minimum Order Qty', type: 'number', form: formGroup}"
+                                                (change)="saveItemInBranch();"
+                                                >
+                                              </app-form-control>
+                                              <app-form-control
+                                                [field]="{id: 'LeadTime', label: 'Lead Time', type: 'number', form: formGroup}"
+                                                (change)="saveItemInBranch();"
+                                                >
+                                              </app-form-control>
+                                              <app-form-control
+                                                [field]="{id: 'ToleranceDays', label: 'Tolerance Days', type: 'number', form: formGroup}"
+                                                (change)="saveItemInBranch();"
+                                                >
+                                              </app-form-control>
+                                            </ion-col>
+                                          </ion-row> -->
 															<ion-row>
 																<ion-col size="12" size-sm size-xl="12">
 																	<div class="table-contain">
@@ -927,15 +918,12 @@
 																				minHeight="125px"
 																			>
 																				<ng-template datatable-empty-message-template>
-																					<ion-button
-																						(click)="addPlanningVendor()"
-																						size="small"
-																						fill="outline"
-																						*ngIf="pageConfig.canEdit"
-																					>
+																					@if (pageConfig.canEdit) {
+																					<ion-button (click)="addPlanningVendor()" size="small" fill="outline">
 																						<ion-icon slot="start" name="add-outline"></ion-icon>
 																						{{ 'Add planning vendor' | translate }}
 																					</ion-button>
+																					}
 																				</ng-template>
 																			</datatable-empty-message>
 																			<datatable-column [checkbox]="true" name=""></datatable-column>
@@ -947,7 +935,9 @@
 																			></datatable-column>
 																			<datatable-column class="col-name flex-break" name="Title" property="Id">
 																				<ng-template let-i="row" datatable-cell-template>
-																					<div *ngIf="i?._Vendor">{{i._Vendor.Name}}</div>
+																					@if (i?._Vendor) {
+																					<div>{{i._Vendor.Name}}</div>
+																					}
 																				</ng-template>
 																			</datatable-column>
 																			<datatable-column class="col-code" name="Order interval" property="OrderInterval"></datatable-column>
@@ -961,7 +951,8 @@
 																</ion-col>
 															</ion-row>
 															<ion-row>
-																<ion-col size="12" size-xl="12" *ngIf="itemsPlaningData.length && pageConfig.canEdit">
+																@if (itemsPlaningData.length && pageConfig.canEdit) {
+																<ion-col size="12" size-xl="12">
 																	<div class="c-control">
 																		<ion-button (click)="addPlanningVendor()" size="small" fill="outline">
 																			<ion-icon slot="start" name="add-outline"></ion-icon>
@@ -969,102 +960,104 @@
 																		</ion-button>
 																	</div>
 																</ion-col>
+																}
 															</ion-row>
 														</ion-col>
 														<!-- <ion-col size="12" size-sm="12" size-md="12" size-xl="4">
-															<ion-list-header class="ion-no-padding">
-																<ion-label color="primary">{{'Vendor planning data' | translate}}</ion-label>
-															</ion-list-header>
-														</ion-col>
-														<ion-col size="12" size-sm size-xl="4">
-															<app-form-control
-																[field]="{id: 'OrderMultiple', label: 'Order Multiple', type: 'number', form: formGroup}"
-																(change)="saveItemInBranch();"
-															>
-															</app-form-control>
-
-															<app-form-control
-																[field]="{id: 'MinimumOrderQty', label: 'Minimum Order Qty', type: 'number', form: formGroup}"
-																(change)="saveItemInBranch();"
-															>
-															</app-form-control>
-														</ion-col>
-														<ion-col size="12" size-sm size-xl="4">
-															<app-form-control
-																[field]="{id: 'LeadTime', label: 'Lead Time', type: 'number', form: formGroup}"
-																(change)="saveItemInBranch();"
-															>
-															</app-form-control>
-
-															<app-form-control
-																[field]="{id: 'ToleranceDays', label: 'Tolerance Days', type: 'number', form: formGroup}"
-																(change)="saveItemInBranch();"
-															>
-															</app-form-control>
-														</ion-col>
-														<ion-col size="12" size-sm size-xl="12">
-															<div class="safe-max-width">
-																<app-data-table
-																	class="box-shadow responsive"
-																	[rows]="itemsPlaningData"
-																	[trackBy]="'Id'"
-																	[(selectedRows)]="selectedItems"
-																	[showSpinner]="pageConfig.showSpinner"
-																	[showFilter]="pageConfig.isShowSearch"
-																	[(query)]="query"
-																	(dataInfinite)="loadData($event)"
-																	(filter)="onDatatableFilter($event)"
-																	(sort)="onSort($event)"
-																	(selectedRowsChange)="showCommandBySelectedRows($event)"
-																>
-																	<datatable-empty-message subMessage="Please click add new to start..." [showImg]="false" minHeight="125px">
-																		<ng-template datatable-empty-message-template>
-																			<ion-button (click)="addPlanningVendor()" size="small" fill="outline" *ngIf="pageConfig.canEdit">
-																				<ion-icon slot="start" name="add-outline"></ion-icon>
-																				{{ 'Add planning vendor' | translate }}
-																			</ion-button>
-																		</ng-template>
-																	</datatable-empty-message>
-																	<datatable-column [checkbox]="true" name=""></datatable-column>
-																	<datatable-column
-																		class="col-id"
-																		name="IDVendor"
-																		property="Id"
-																		[navLink]="pageConfig.pageName"
-																	></datatable-column>
-																	<datatable-column class="col-name flex-break" name="Title" property="Name"></datatable-column>
-																	<datatable-column class="col-code" name="Order interval" property="OrderInterval"></datatable-column>
-																	<datatable-column class="col-code" name="Order multiple" property="OrderMultiple"></datatable-column>
-																	<datatable-column class="col-code" name="Order multiple" property="OrderMultiple"></datatable-column>
-																	<datatable-column class="col-code" name="MOQ" property="MinimumOrderQty"></datatable-column>
-																	<datatable-column class="col-code" name="Lead time" property="LeadTime"></datatable-column>
-																	<datatable-column class="col-code" name="Tolerance days" property="ToleranceDays"></datatable-column>
-																</app-data-table>
-															</div>
-														</ion-col> -->
+                                        <ion-list-header class="ion-no-padding">
+                                          <ion-label color="primary">{{'Vendor planning data' | translate}}</ion-label>
+                                        </ion-list-header>
+                                      </ion-col>
+                                      <ion-col size="12" size-sm size-xl="4">
+                                        <app-form-control
+                                          [field]="{id: 'OrderMultiple', label: 'Order Multiple', type: 'number', form: formGroup}"
+                                          (change)="saveItemInBranch();"
+                                          >
+                                        </app-form-control>
+                                        <app-form-control
+                                          [field]="{id: 'MinimumOrderQty', label: 'Minimum Order Qty', type: 'number', form: formGroup}"
+                                          (change)="saveItemInBranch();"
+                                          >
+                                        </app-form-control>
+                                      </ion-col>
+                                      <ion-col size="12" size-sm size-xl="4">
+                                        <app-form-control
+                                          [field]="{id: 'LeadTime', label: 'Lead Time', type: 'number', form: formGroup}"
+                                          (change)="saveItemInBranch();"
+                                          >
+                                        </app-form-control>
+                                        <app-form-control
+                                          [field]="{id: 'ToleranceDays', label: 'Tolerance Days', type: 'number', form: formGroup}"
+                                          (change)="saveItemInBranch();"
+                                          >
+                                        </app-form-control>
+                                      </ion-col>
+                                      <ion-col size="12" size-sm size-xl="12">
+                                        <div class="safe-max-width">
+                                          <app-data-table
+                                            class="box-shadow responsive"
+                                            [rows]="itemsPlaningData"
+                                            [trackBy]="'Id'"
+                                            [(selectedRows)]="selectedItems"
+                                            [showSpinner]="pageConfig.showSpinner"
+                                            [showFilter]="pageConfig.isShowSearch"
+                                            [(query)]="query"
+                                            (dataInfinite)="loadData($event)"
+                                            (filter)="onDatatableFilter($event)"
+                                            (sort)="onSort($event)"
+                                            (selectedRowsChange)="showCommandBySelectedRows($event)"
+                                            >
+                                            <datatable-empty-message subMessage="Please click add new to start..." [showImg]="false" minHeight="125px">
+                                              <ng-template datatable-empty-message-template>
+                                                <ion-button (click)="addPlanningVendor()" size="small" fill="outline" *ngIf="pageConfig.canEdit">
+                                                  <ion-icon slot="start" name="add-outline"></ion-icon>
+                                                  {{ 'Add planning vendor' | translate }}
+                                                </ion-button>
+                                              </ng-template>
+                                            </datatable-empty-message>
+                                            <datatable-column [checkbox]="true" name=""></datatable-column>
+                                            <datatable-column
+                                              class="col-id"
+                                              name="IDVendor"
+                                              property="Id"
+                                              [navLink]="pageConfig.pageName"
+                                            ></datatable-column>
+                                            <datatable-column class="col-name flex-break" name="Title" property="Name"></datatable-column>
+                                            <datatable-column class="col-code" name="Order interval" property="OrderInterval"></datatable-column>
+                                            <datatable-column class="col-code" name="Order multiple" property="OrderMultiple"></datatable-column>
+                                            <datatable-column class="col-code" name="Order multiple" property="OrderMultiple"></datatable-column>
+                                            <datatable-column class="col-code" name="MOQ" property="MinimumOrderQty"></datatable-column>
+                                            <datatable-column class="col-code" name="Lead time" property="LeadTime"></datatable-column>
+                                            <datatable-column class="col-code" name="Tolerance days" property="ToleranceDays"></datatable-column>
+                                          </app-data-table>
+                                        </div>
+                                      </ion-col> -->
 													</ion-row>
 												</form>
 											</ion-grid>
 										</div>
 									</div>
-									<div id="inventory" *ngIf="segmentView.Page == 'Inventory'">
+									} @if (segmentView.Page == 'Inventory') {
+									<div id="inventory">
 										<div class="table-contain" id="unit-specification">
 											<section class="table" style="min-width: 1320px">
 												<header class="bold" style="padding-right: 0">
 													<div class="col-code cell">{{'Warehouse' | translate}}</div>
 													<div class="col-code cell">{{'Storer' | translate}}</div>
-
 													<div class="col-name cell">{{'Zone - Location' | translate}}</div>
 													<div class="col-number cell">{{'Lot' | translate}}</div>
 													<div class="col-number cell">{{'LPN' | translate}}</div>
-
 													<div class="col-number cell">{{'OnHand' | translate}}</div>
 													<div class="col-number cell">{{'Expected' | translate}}</div>
 													<div class="col-number cell">{{'Allocated' | translate}}</div>
-													<div class="col-number cell" *ngIf="isAdjust">{{'Qty Adjust' | translate}}</div>
-													<div class="col-number cell" *ngIf="isAdjust">{{'Qty Target' | translate}}</div>
+													@if (isAdjust) {
+													<div class="col-number cell">{{'Qty Adjust' | translate}}</div>
+													} @if (isAdjust) {
+													<div class="col-number cell">{{'Qty Target' | translate}}</div>
+													}
 												</header>
-												<div class="row" [ngClass]="{odd: j % 2 != 0 }" *ngFor="let i of Inventories; let j = index;">
+												@for (i of Inventories; track i; let j = $index) {
+												<div class="row" [ngClass]="{odd: j % 2 != 0 }">
 													<div class="col-code cell">{{i.Warehouse}}</div>
 													<div class="col-code cell">{{i.StorerName}}</div>
 													<div class="col-name cell">{{i.ZoneName}} - {{i.LocationName}}</div>
@@ -1073,7 +1066,8 @@
 													<div class="col-number cell">{{i.QuantityOnHand}}</div>
 													<div class="col-number cell">{{i.QuantityExpected}}</div>
 													<div class="col-number cell">{{i.QuantityAllocated}}</div>
-													<div class="col-number cell" *ngIf="isAdjust">
+													@if (isAdjust) {
+													<div class="col-number cell">
 														<input
 															[disabled]="!pageConfig.canEdit"
 															(change)="calculateQtyAdjust(i)"
@@ -1084,7 +1078,8 @@
 															max="999999999999999999"
 														/>
 													</div>
-													<div class="col-number cell" *ngIf="isAdjust">
+													} @if (isAdjust) {
+													<div class="col-number cell">
 														<input
 															[disabled]="!pageConfig.canEdit"
 															(change)="calculateQtyTarget(i)"
@@ -1095,14 +1090,18 @@
 															max="999999999999999999"
 														/>
 													</div>
+													}
 												</div>
+												}
 											</section>
 										</div>
 									</div>
+									}
 								</div>
 							</ion-grid>
 						</div>
 					</div>
+					}
 				</div>
 			</ion-col>
 		</ion-row>

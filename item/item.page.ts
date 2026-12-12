@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { WMS_ItemGroupProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-item',
 	templateUrl: 'item.page.html',
 	styleUrls: ['item.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemPage extends PageBase {
@@ -29,7 +30,6 @@ export class ItemPage extends PageBase {
 	) {
 		super();
 		this.pageConfig.isShowSearch = true;
-
 	}
 
 	preLoadData(event) {
@@ -176,10 +176,9 @@ export class ItemPage extends PageBase {
 				this.env
 					.showLoading(
 						'Please wait for a few moments',
-						this.pageProvider
-							.duplicateItem({
-								Ids: this.selectedItems.map((e) => e.Id),
-							})
+						this.pageProvider.duplicateItem({
+							Ids: this.selectedItems.map((e) => e.Id),
+						})
 					)
 					.then((_) => {
 						this.env.showMessage('Saving completed!', 'success');

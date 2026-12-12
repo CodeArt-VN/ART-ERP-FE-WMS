@@ -26,7 +26,7 @@
 			<datatable-column class="col-code" name="Reason" property="Reason"></datatable-column>
 			<datatable-column class="col-status" name="Status" property="Status">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+					<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

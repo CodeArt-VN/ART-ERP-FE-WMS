@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { PR_ProgramProvider, PR_ProgramVoucherProvider, WMS_ItemGroupProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { PR_Program } from 'src/app/models/model-list-interface';
 	selector: 'app-voucher-printing',
 	templateUrl: 'voucher-printing.page.html',
 	styleUrls: ['voucher-printing.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VoucherPrintingPage extends PageBase {
@@ -31,7 +32,7 @@ export class VoucherPrintingPage extends PageBase {
 		{ Code: 'A5', Name: 'A5' },
 		{ Code: 'Ruy96', Name: 'Ruy96' },
 		{ Code: 'Custom', Name: 'Custom' },
-	]
+	];
 	printMode = 'Ruy96';
 	constructor(
 		public pageProvider: PR_ProgramProvider,
@@ -66,7 +67,7 @@ export class VoucherPrintingPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
 
@@ -85,27 +86,22 @@ export class VoucherPrintingPage extends PageBase {
 		if (this.item?.Id) {
 			if (!this.item?.IsGenerateVoucher) {
 				this.formGroup.controls['Code'].setValue(this.item.VoucherCode);
-			}
-			else {
-				this.formGroup.controls['Code'].setValue(this.item?._VoucherList.map(i => i.Code).join('\n'));
+			} else {
+				this.formGroup.controls['Code'].setValue(this.item?._VoucherList.map((i) => i.Code).join('\n'));
 			}
 			this.formGroup.get('IDProgram').setValue(this.item.Id);
 			this.programDataSource.selected.push(this.item);
-
-		}
-		else {
+		} else {
 			this.formGroup.controls['Code'].setValue('');
 			this.formGroup.controls['IDProgram'].setValue('');
 		}
 		this.programDataSource.initSearch();
 		this.pageConfig.showSpinner = false;
 		event?.target?.complete();
-
 	}
 	changePRProgram(ev) {
 		this.id = ev?.Id;
 		this.loadData();
-
 	}
 	// changeIsOneColumn() {
 	// 	this.lableConfig.maxQRCodeWidth = this.lableConfig.IsOneColumn ? 500 : 250;
@@ -138,9 +134,11 @@ export class VoucherPrintingPage extends PageBase {
 	loadLabel() {
 		return new Promise((resolve) => {
 			let result = [];
-			this.formGroup.controls.Code.value.split('\n')
-				.map(x => x.trim())
-				.filter(x => x).forEach((i) => {
+			this.formGroup.controls.Code.value
+				.split('\n')
+				.map((x) => x.trim())
+				.filter((x) => x)
+				.forEach((i) => {
 					let label: any = {};
 					label.Value = '' + i;
 					label.data = i;
@@ -168,160 +166,163 @@ export class VoucherPrintingPage extends PageBase {
 	async downloadQrZip() {
 		if (!this.formGroup.controls.Code.value) return;
 
-		this.env.showLoading('Please wait for a few moments', this.loadLabel()).then((resp: any) => {
-			let labels = resp;
-			const encoder = new TextEncoder();
-			const chunks: BlobPart[] = [];
+		this.env
+			.showLoading('Please wait for a few moments', this.loadLabel())
+			.then((resp: any) => {
+				let labels = resp;
+				const encoder = new TextEncoder();
+				const chunks: BlobPart[] = [];
 
-			let offset = 0;
-			const centralDir: any[] = [];
-			let totalCount = 0;
+				let offset = 0;
+				const centralDir: any[] = [];
+				let totalCount = 0;
 
-			for (const label of labels) {
-				totalCount++;
-				const fileName = this.pageConfig.canViewCode ? `${label.Value}.png` : `${totalCount}.png`;
-				
-				// Kiểm tra QR code đã được tạo
-				if (!label.QRC) {
-					console.warn(`QR code for ${fileName} not ready, skipping...`);
-					continue;
+				for (const label of labels) {
+					totalCount++;
+					const fileName = this.pageConfig.canViewCode ? `${label.Value}.png` : `${totalCount}.png`;
+
+					// Kiểm tra QR code đã được tạo
+					if (!label.QRC) {
+						console.warn(`QR code for ${fileName} not ready, skipping...`);
+						continue;
+					}
+
+					const fileBytes = Uint8Array.from(atob(label.QRC.split(',')[1]), (c) => c.charCodeAt(0));
+					const nameBytes = encoder.encode(fileName);
+
+					const crc = this.crc32(fileBytes);
+					const compSize = fileBytes.length;
+					const uncompSize = fileBytes.length;
+
+					// Tạo timestamp hợp lệ (DOS format)
+					const now = new Date();
+					const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+					const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+
+					// Local File Header
+					const header = new Uint8Array(30 + nameBytes.length);
+					const headerView = new DataView(header.buffer);
+
+					// Signature
+					headerView.setUint32(0, 0x04034b50, true);
+					// Version needed
+					headerView.setUint16(4, 20, true);
+					// Flags
+					headerView.setUint16(6, 0, true);
+					// Compression method
+					headerView.setUint16(8, 0, true);
+					// Time & Date
+					headerView.setUint16(10, dosTime, true);
+					headerView.setUint16(12, dosDate, true);
+					// CRC32
+					headerView.setUint32(14, crc, true);
+					// Compressed size
+					headerView.setUint32(18, compSize, true);
+					// Uncompressed size
+					headerView.setUint32(22, uncompSize, true);
+					// Filename length
+					headerView.setUint16(26, nameBytes.length, true);
+					// Extra field length
+					headerView.setUint16(28, 0, true);
+
+					// Copy filename
+					header.set(nameBytes, 30);
+
+					chunks.push(header, fileBytes);
+					const localHeaderOffset = offset;
+					offset += header.length + fileBytes.length;
+
+					// Central Directory Entry
+					const cdir = new Uint8Array(46 + nameBytes.length);
+					const cdirView = new DataView(cdir.buffer);
+
+					// Signature
+					cdirView.setUint32(0, 0x02014b50, true);
+					// Version made by
+					cdirView.setUint16(4, 0x0314, true);
+					// Version needed
+					cdirView.setUint16(6, 20, true);
+					// Flags
+					cdirView.setUint16(8, 0, true);
+					// Compression method
+					cdirView.setUint16(10, 0, true);
+					// Time & Date
+					cdirView.setUint16(12, dosTime, true);
+					cdirView.setUint16(14, dosDate, true);
+					// CRC32
+					cdirView.setUint32(16, crc, true);
+					// Compressed size
+					cdirView.setUint32(20, compSize, true);
+					// Uncompressed size
+					cdirView.setUint32(24, uncompSize, true);
+					// Filename length
+					cdirView.setUint16(28, nameBytes.length, true);
+					// Extra field length
+					cdirView.setUint16(30, 0, true);
+					// Comment length
+					cdirView.setUint16(32, 0, true);
+					// Disk number start
+					cdirView.setUint16(34, 0, true);
+					// Internal file attributes
+					cdirView.setUint16(36, 0, true);
+					// External file attributes
+					cdirView.setUint32(38, 0x81a40000, true); // File permissions
+					// Local header offset
+					cdirView.setUint32(42, localHeaderOffset, true);
+
+					// Copy filename
+					cdir.set(nameBytes, 46);
+
+					centralDir.push(cdir);
 				}
-				
-				const fileBytes = Uint8Array.from(atob(label.QRC.split(',')[1]), c => c.charCodeAt(0));
-				const nameBytes = encoder.encode(fileName);
 
-				const crc = this.crc32(fileBytes);
-				const compSize = fileBytes.length;
-				const uncompSize = fileBytes.length;
-				
-				// Tạo timestamp hợp lệ (DOS format)
-				const now = new Date();
-				const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
-				const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+				// Tính toán Central Directory
+				const centralDirStart = offset;
+				for (const cdir of centralDir) {
+					chunks.push(cdir);
+					offset += cdir.length;
+				}
+				const centralDirSize = offset - centralDirStart;
 
-				// Local File Header
-				const header = new Uint8Array(30 + nameBytes.length);
-				const headerView = new DataView(header.buffer);
-				
+				// End of Central Directory
+				const eocd = new Uint8Array(22);
+				const eocdView = new DataView(eocd.buffer);
+
 				// Signature
-				headerView.setUint32(0, 0x04034b50, true);
-				// Version needed
-				headerView.setUint16(4, 20, true);
-				// Flags
-				headerView.setUint16(6, 0, true);
-				// Compression method
-				headerView.setUint16(8, 0, true);
-				// Time & Date
-				headerView.setUint16(10, dosTime, true);
-				headerView.setUint16(12, dosDate, true);
-				// CRC32
-				headerView.setUint32(14, crc, true);
-				// Compressed size
-				headerView.setUint32(18, compSize, true);
-				// Uncompressed size
-				headerView.setUint32(22, uncompSize, true);
-				// Filename length
-				headerView.setUint16(26, nameBytes.length, true);
-				// Extra field length
-				headerView.setUint16(28, 0, true);
-				
-				// Copy filename
-				header.set(nameBytes, 30);
-
-				chunks.push(header, fileBytes);
-				const localHeaderOffset = offset;
-				offset += header.length + fileBytes.length;
-
-				// Central Directory Entry
-				const cdir = new Uint8Array(46 + nameBytes.length);
-				const cdirView = new DataView(cdir.buffer);
-				
-				// Signature
-				cdirView.setUint32(0, 0x02014b50, true);
-				// Version made by
-				cdirView.setUint16(4, 0x0314, true);
-				// Version needed
-				cdirView.setUint16(6, 20, true);
-				// Flags
-				cdirView.setUint16(8, 0, true);
-				// Compression method
-				cdirView.setUint16(10, 0, true);
-				// Time & Date
-				cdirView.setUint16(12, dosTime, true);
-				cdirView.setUint16(14, dosDate, true);
-				// CRC32
-				cdirView.setUint32(16, crc, true);
-				// Compressed size
-				cdirView.setUint32(20, compSize, true);
-				// Uncompressed size
-				cdirView.setUint32(24, uncompSize, true);
-				// Filename length
-				cdirView.setUint16(28, nameBytes.length, true);
-				// Extra field length
-				cdirView.setUint16(30, 0, true);
+				eocdView.setUint32(0, 0x06054b50, true);
+				// Disk numbers
+				eocdView.setUint16(4, 0, true);
+				eocdView.setUint16(6, 0, true);
+				// Number of entries
+				eocdView.setUint16(8, centralDir.length, true);
+				eocdView.setUint16(10, centralDir.length, true);
+				// Central directory size
+				eocdView.setUint32(12, centralDirSize, true);
+				// Central directory offset
+				eocdView.setUint32(16, centralDirStart, true);
 				// Comment length
-				cdirView.setUint16(32, 0, true);
-				// Disk number start
-				cdirView.setUint16(34, 0, true);
-				// Internal file attributes
-				cdirView.setUint16(36, 0, true);
-				// External file attributes
-				cdirView.setUint32(38, 0x81a40000, true); // File permissions
-				// Local header offset
-				cdirView.setUint32(42, localHeaderOffset, true);
-				
-				// Copy filename
-				cdir.set(nameBytes, 46);
+				eocdView.setUint16(20, 0, true);
 
-				centralDir.push(cdir);
-			}
+				chunks.push(eocd);
 
-			// Tính toán Central Directory
-			const centralDirStart = offset;
-			for (const cdir of centralDir) {
-				chunks.push(cdir);
-				offset += cdir.length;
-			}
-			const centralDirSize = offset - centralDirStart;
+				// Tạo và download file ZIP
+				const blob = new Blob(chunks, { type: 'application/zip' });
+				const url = URL.createObjectURL(blob);
 
-			// End of Central Directory
-			const eocd = new Uint8Array(22);
-			const eocdView = new DataView(eocd.buffer);
-			
-			// Signature
-			eocdView.setUint32(0, 0x06054b50, true);
-			// Disk numbers
-			eocdView.setUint16(4, 0, true);
-			eocdView.setUint16(6, 0, true);
-			// Number of entries
-			eocdView.setUint16(8, centralDir.length, true);
-			eocdView.setUint16(10, centralDir.length, true);
-			// Central directory size
-			eocdView.setUint32(12, centralDirSize, true);
-			// Central directory offset
-			eocdView.setUint32(16, centralDirStart, true);
-			// Comment length
-			eocdView.setUint16(20, 0, true);
-			
-			chunks.push(eocd);
-
-			// Tạo và download file ZIP
-			const blob = new Blob(chunks, { type: 'application/zip' });
-			const url = URL.createObjectURL(blob);
-
-			const now = new Date();
-			const formatted = `${now.getFullYear()}${('0' + (now.getMonth() + 1)).slice(-2)}${('0' + now.getDate()).slice(-2)}_${('0' + now.getHours()).slice(-2)}${('0' + now.getMinutes()).slice(-2)}`;
-			const a = document.createElement('a');
-			a.href = url;
-			a.download = `Labels_QR_${this.id}_${formatted}.zip`;
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-			URL.revokeObjectURL(url);
-		}).catch(err => {
-			console.error('Error creating ZIP:', err);
-			this.env.showMessage('An error occurred while creating the ZIP file', 'danger');
-		});
+				const now = new Date();
+				const formatted = `${now.getFullYear()}${('0' + (now.getMonth() + 1)).slice(-2)}${('0' + now.getDate()).slice(-2)}_${('0' + now.getHours()).slice(-2)}${('0' + now.getMinutes()).slice(-2)}`;
+				const a = document.createElement('a');
+				a.href = url;
+				a.download = `Labels_QR_${this.id}_${formatted}.zip`;
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				URL.revokeObjectURL(url);
+			})
+			.catch((err) => {
+				console.error('Error creating ZIP:', err);
+				this.env.showMessage('An error occurred while creating the ZIP file', 'danger');
+			});
 	}
 
 	crc32(buf: Uint8Array) {
@@ -331,7 +332,7 @@ export class VoucherPrintingPage extends PageBase {
 			for (let i = 0; i < 256; i++) {
 				let c = i;
 				for (let j = 0; j < 8; j++) {
-					c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+					c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
 				}
 				t[i] = c >>> 0;
 			}

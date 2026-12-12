@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -24,6 +24,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-outbound-order-detail',
 	templateUrl: 'outbound-order-detail.page.html',
 	styleUrls: ['outbound-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OutboundOrderDetailPage extends PageBase {
@@ -111,7 +112,7 @@ export class OutboundOrderDetailPage extends PageBase {
 								SkipMCP: true,
 								SkipAddress: true,
 								IsStorer: true,
-								Keyword: term
+								Keyword: term,
 							})
 							.pipe(
 								catchError(() => of([])), // empty list on error

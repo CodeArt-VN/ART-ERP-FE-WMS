@@ -3,106 +3,94 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="left scrollx" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-		<div *ngIf="pageConfig.showSpinner==false">
+		@if (pageConfig.showSpinner==false) {
+		<div>
 			<div class="ion-padding" style="padding-bottom: 0; min-height: 100vh">
-				<app-form-control
-					[field]="{id:'IDBranch',label:'Warehouse',type:'ng-select-warehouse',placeholder:'Select unit',form:formGroup}"
-				>
-				</app-form-control>
-				<!-- 
-        <div class="c-control">
-          <label class="c-label" for="IDBranch">
-            <ion-text color="primary"> {{'Warehouse' | translate}} </ion-text>
-          </label>
-          <ng-select
-            class="c-input no-check-dirty"
-            (change)="changeFilter()"
-            appendTo=""
-            [(ngModel)]="selectedBranch"
-            labelForId="IDBranch"
-            [items]="branchList"
-            bindLabel="Name"
-            bindValue=""
-            placeholder="{{'Select unit' | translate}}"
-          >
-            <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-              <div *ngIf="i">
-                <div>
-                  <span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-                  <span [ngOptionHighlight]="search">{{i.Name}}</span>
-                </div>
-              </div>
-            </ng-template>
-          </ng-select>
-        </div> -->
+				<app-form-control [field]="{id:'IDBranch',label:'Warehouse',type:'ng-select-warehouse',placeholder:'Select unit',form:formGroup}"> </app-form-control>
+				<!--
+            <div class="c-control">
+              <label class="c-label" for="IDBranch">
+                <ion-text color="primary"> {{'Warehouse' | translate}} </ion-text>
+              </label>
+              <ng-select
+                class="c-input no-check-dirty"
+                (change)="changeFilter()"
+                appendTo=""
+                [(ngModel)]="selectedBranch"
+                labelForId="IDBranch"
+                [items]="branchList"
+                bindLabel="Name"
+                bindValue=""
+                placeholder="{{'Select unit' | translate}}"
+                >
+                <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+                  <div *ngIf="i">
+                    <div>
+                      <span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+                      <span [ngOptionHighlight]="search">{{i.Name}}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </ng-select>
+            </div> -->
 				<!-- <app-form-control (change)="changeFilter()" [field]="{id:'IDStorer',label:'Storer', type:'ng-select', bindLabel:'Name', bindValue:'Id',dataSource:storerList, placeholder:'Select goods owner',form:formGroup}">
-        </app-form-control> -->
-
+          </app-form-control> -->
 				<!-- <app-form-control
-        [field]="{id: 'IDStorer', label: 'Storer', type: 'ng-select-bp', form: formGroup,  dataSource: _storerDataSource,  bindLabel: 'Name',  bindValue: 'Id', multiple: true,clearable:true }"
-        (change)="changeFilter()"
-      ></app-form-control>
-       -->
+          [field]="{id: 'IDStorer', label: 'Storer', type: 'ng-select-bp', form: formGroup,  dataSource: _storerDataSource,  bindLabel: 'Name',  bindValue: 'Id', multiple: true,clearable:true }"
+          (change)="changeFilter()"
+        ></app-form-control>
+        -->
 				<!-- <div class="c-control">
-          <label class="c-label" for="Storer">
-            <ion-text color="primary"> {{'Goods owner' | translate}} </ion-text>
-          </label>
-          <ng-select
-            class="c-input no-check-dirty"
-            (change)="changeFilter();"
-            appendTo=""
-            [(ngModel)]="selectedStorer"
-            labelForId="Storer"
-            [items]="storerList"
-            bindLabel="Name"
-            bindValue=""
-            placeholder="{{'Select goods owner' | translate}}"
+        <label class="c-label" for="Storer">
+          <ion-text color="primary"> {{'Goods owner' | translate}} </ion-text>
+        </label>
+        <ng-select
+          class="c-input no-check-dirty"
+          (change)="changeFilter();"
+          appendTo=""
+          [(ngModel)]="selectedStorer"
+          labelForId="Storer"
+          [items]="storerList"
+          bindLabel="Name"
+          bindValue=""
+          placeholder="{{'Select goods owner' | translate}}"
           >
-            <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-              <div *ngIf="i">
-                <div>
-                  <span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-                  <span [ngOptionHighlight]="search">{{i.Name}}</span>
-                </div>
+          <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+            <div *ngIf="i">
+              <div>
+                <span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+                <span [ngOptionHighlight]="search">{{i.Name}}</span>
               </div>
-            </ng-template>
-          </ng-select>
-        </div> -->
-
+            </div>
+          </ng-template>
+        </ng-select>
+      </div> -->
 				<div id="ng-select-header" style="position: absolute; z-index: 30005"></div>
-
 				<app-form-control
 					[field]="{id: 'IDStorer', label: 'Storer', type: 'ng-select-bp', form: formGroup,  dataSource: _storerDataSource,  bindLabel: 'Name',  bindValue: 'Id',appendTo:'#ng-select-header',multiple:true,clearable:true }"
 				>
 				</app-form-control>
-
 				<app-form-control
 					[field]="{id: 'IDItemGroup', label: 'Belonged to group', type: 'ng-select', form: formGroup,  dataSource: itemGroupList,  bindLabel: 'Name',  bindValue: 'Id',appendTo:'#ng-select-header',multiple:true,clearable:true,
           treeConfig:{searchFnDefault:true,isTree:true, isCollapsed:true}}"
 				>
 				</app-form-control>
-
 				<app-form-control
 					[field]="{id:'IDItem',label:'Item', type:'ng-select-item', bindLabel:'Name', bindValue:'Id',dataSource:_IDItemDataSource, placeholder:'Search for name or product code',multiple:true,clearable:true,form:formGroup}"
 				>
 				</app-form-control>
-
 				<!-- <app-form-control
-          [field]="{id:'IDPeriod',label:'Period', type:'ng-select', bindLabel:'Name', bindValue:'Id',dataSource:periodList, placeholder:'Select Period',form:formGroup}"
-        >
-        </app-form-control> -->
-
+      [field]="{id:'IDPeriod',label:'Period', type:'ng-select', bindLabel:'Name', bindValue:'Id',dataSource:periodList, placeholder:'Select Period',form:formGroup}"
+      >
+    </app-form-control> -->
 				<app-form-control [field]="{id:'FromDate',label:'From date', type:'date', form:formGroup}"> </app-form-control>
-
 				<app-form-control [field]="{id:'ToDate',label:'To date', type:'date', form:formGroup}"> </app-form-control>
-
 				<app-form-control [field]="{id:'IsShowInputOutputHasData',label:'Show items with transactions', type:'checkbox', form:formGroup}"> </app-form-control>
-
 				<app-form-control [field]="{id:'ViewItemGroup',label:'Show item groups', type:'checkbox', form:formGroup}"> </app-form-control>
 			</div>
-
 			<div class="action-buttons sticky-bottom">
 				<ion-grid>
 					<ion-row>
@@ -113,7 +101,9 @@
 				</ion-grid>
 			</div>
 		</div>
+		}
 	</ion-fab>
+	}
 	<app-data-table
 		class="box-shadow"
 		[rows]="items"
@@ -124,18 +114,20 @@
 		(dataInfinite)="getInputOutputInventory($event)"
 		(filter)="onDatatableFilter($event)"
 		(sort)="onSort($event)"
-		[isTreeList]="formGroup?.controls?.ViewItemGroup?.value"
+		[isTreeList]="$safeNavigationMigration(formGroup?.controls?.ViewItemGroup?.value)"
 	>
 		<datatable-column class="col-icon" name="" property="_WarehouseTransaction">
 			<ng-template datatable-header-template>
 				<ion-icon class="min-btn" name="time-outline" title="{{'Warehouse transaction' | translate}}"></ion-icon>
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				<div class="text-center" *ngIf="i?.IDItem">
+				@if (i?.IDItem) {
+				<div class="text-center">
 					<ion-button (click)="navWarehouseTransaction(i)" size="small" title="{{'Warehouse transaction' | translate}}" fill="clear">
 						<ion-icon slot="icon-only" name="time-outline"></ion-icon>
 					</ion-button>
 				</div>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-icon" name="" property="_StockCard">
@@ -143,65 +135,72 @@
 				<ion-icon class="min-btn" name="card-outline" title="{{'Stock card' | translate}}"></ion-icon>
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				<div class="text-center" *ngIf="i?.IDItem">
+				@if (i?.IDItem) {
+				<div class="text-center">
 					<ion-button (click)="navStockCard(i)" size="small" title="{{'Stock card' | translate}}" fill="clear">
 						<ion-icon slot="icon-only" name="card-outline"></ion-icon>
 					</ion-button>
 				</div>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-name" name="Item" property="ItemName" [sticky]="true">
 			<ng-template datatable-header-template>
-				<ion-icon
-					class="min-btn"
-					*ngIf="formGroup?.controls?.ViewItemGroup?.value"
-					[name]="!isAllRowOpened? 'add-circle-outline':'remove-circle-outline'"
-					(click)="toggleRowAll()"
-				></ion-icon>
+				@if (formGroup?.controls?.ViewItemGroup?.value) {
+				<ion-icon class="min-btn" [name]="!isAllRowOpened? 'add-circle-outline':'remove-circle-outline'" (click)="toggleRowAll()"></ion-icon>
+				}
 				<span (click)="toggleRowAll()">{{'Items' | translate}}</span>
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				<ng-container *ngFor="let w of i?.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
-				<ion-icon
-					(click)="toggleRow(items, i, true);"
-					class="min-btn clickable"
-					[name]="!i?.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-					*ngIf="i?.HasChild"
-				></ion-icon>
-				<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i?.HasChild && formGroup?.controls?.ViewItemGroup?.value"></ion-icon>
-				<ng-container *ngIf="i?.ItemCode && i?.IDItem">
-					<span [title]="i?.ItemName">
-						<a [routerLink]="'/item/' + i?.IDItem" class="clickable">
-							<ion-icon color="warning" *ngIf="i?.IsDisabled" name="archive"></ion-icon>
-							<span *ngIf="!i?.IsDisabled">#</span>{{ i.IDItem }}&nbsp;</a
-						>
-						<ion-text class="clickable" [ngClass]="i?.HasChild? ('bold ') : ('')"><b>{{ i?.ItemCode }}</b> {{ i?.ItemName }}</ion-text>
-					</span>
-				</ng-container>
-				<ng-container *ngIf="!(i?.ItemCode && i?.IDItem)">
-					<ion-text class="clickable" [ngClass]="i?.HasChild? ('bold ') : ('')">{{i?.ItemName}}</ion-text>
-				</ng-container>
+				@for (w of i?.levels; track w; let k = $index) { @if (k>0) {
+				<span class="spacing"></span>
+				} } @if (i?.HasChild) {
+				<ion-icon (click)="toggleRow(items, i, true);" class="min-btn clickable" [name]="!i?.showdetail? 'chevron-forward-outline':'chevron-down-outline'"></ion-icon>
+				} @if (!i?.HasChild && formGroup?.controls?.ViewItemGroup?.value) {
+				<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+				} @if (i?.ItemCode && i?.IDItem) {
+				<span [title]="$safeNavigationMigration(i?.ItemName)">
+					<a [routerLink]="'/item/' + $safeNavigationMigration(i?.IDItem)" class="clickable">
+						@if (i?.IsDisabled) {
+						<ion-icon color="warning" name="archive"></ion-icon>
+						} @if (!i?.IsDisabled) {
+						<span>#</span>
+						}{{ i.IDItem }}&nbsp;</a
+					>
+					<ion-text class="clickable" [ngClass]="i?.HasChild? ('bold ') : ('')"><b>{{ i?.ItemCode }}</b> {{ i?.ItemName }}</ion-text>
+				</span>
+				} @if (!(i?.ItemCode && i?.IDItem)) {
+				<ion-text class="clickable" [ngClass]="i?.HasChild? ('bold ') : ('')">{{i?.ItemName}}</ion-text>
+				}
 			</ng-template>
 		</datatable-column>
 		<!-- <datatable-column class="col-code" name="UoM" property="UoMName"> </datatable-column> -->
 		<datatable-column class="col-text" name="Opening stock" property="OpenQuantity">
 			<ng-template let-i="row" datatable-cell-template>
-				<app-format-quantity *ngIf="i" [quantity]="i.OpenQuantity" [splitQuantityList]="i._SplitUoMs_OpenQuantity"></app-format-quantity>
+				@if (i) {
+				<app-format-quantity [quantity]="i.OpenQuantity" [splitQuantityList]="i._SplitUoMs_OpenQuantity"></app-format-quantity>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-text" name="Receipt qty" property="InputQuantity">
 			<ng-template let-i="row" datatable-cell-template>
-				<app-format-quantity *ngIf="i" [quantity]="i.InputQuantity" [splitQuantityList]="i._SplitUoMs_InputQuantity"></app-format-quantity>
+				@if (i) {
+				<app-format-quantity [quantity]="i.InputQuantity" [splitQuantityList]="i._SplitUoMs_InputQuantity"></app-format-quantity>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-text" name="Issue qty" property="OutputQuantity">
 			<ng-template let-i="row" datatable-cell-template>
-				<app-format-quantity *ngIf="i" [quantity]="i.OutputQuantity" [splitQuantityList]="i._SplitUoMs_OutputQuantity"></app-format-quantity>
+				@if (i) {
+				<app-format-quantity [quantity]="i.OutputQuantity" [splitQuantityList]="i._SplitUoMs_OutputQuantity"></app-format-quantity>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-text" name="Stock qty" property="ClosingQuantity">
 			<ng-template let-i="row" datatable-cell-template>
-				<app-format-quantity *ngIf="i" [quantity]="i.ClosingQuantity" [splitQuantityList]="i._SplitUoMs_ClosingQuantity"></app-format-quantity>
+				@if (i) {
+				<app-format-quantity [quantity]="i.ClosingQuantity" [splitQuantityList]="i._SplitUoMs_ClosingQuantity"></app-format-quantity>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>

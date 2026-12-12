@@ -51,17 +51,25 @@
 		<datatable-column class="col-number bold" format="1.0-0" name="Quantity" property="Quantity"> </datatable-column>
 		<datatable-column class="col-code" format="1.0-0" name="From to Location" property="_FromLocation">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="i._FromLPN">{{ i._FromLocation.Id }}</span>
+				@if (i._FromLPN) {
+				<span>{{ i._FromLocation.Id }}</span>
+				}
 				<ion-icon name="arrow-forward"></ion-icon>
-				<span *ngIf="i._ToLPN">{{ i._ToLocation.Id }}</span>
+				@if (i._ToLPN) {
+				<span>{{ i._ToLocation.Id }}</span>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-code" format="1.0-0" name="Lot" property="Lot"> </datatable-column>
 		<datatable-column class="col-code" format="1.0-0" name="From to LPN" property="_FromLPN">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="i._FromLPN">{{ i._FromLPN.Id }}</span>
+				@if (i._FromLPN) {
+				<span>{{ i._FromLPN.Id }}</span>
+				}
 				<ion-icon name="arrow-forward"></ion-icon>
-				<span *ngIf="i._ToLPN">{{ i._ToLPN.Id }}</span>
+				@if (i._ToLPN) {
+				<span>{{ i._ToLPN.Id }}</span>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-remark" name="Type" property="TransactionType"> </datatable-column>
@@ -69,13 +77,17 @@
 			<ng-template let-i="row" datatable-cell-template>
 				<div class="row-status">
 					<span>{{ i.Status}}</span>
-					<a *ngIf="i.IDTransaction" [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]">{{i.IDTransaction}}</a>
+					@if (i.IDTransaction) {
+					<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]">{{i.IDTransaction}}</a>
+					}
 				</div>
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-status" name="" property="Status">
 			<ng-template let-i="row" datatable-cell-template>
-				<ion-button *ngIf="i.Status != 'Reverted' && i._StatusLine == 'Done'" size="small" (click)="revertTransaction(i)"> {{'Revert' | translate}} </ion-button>
+				@if (i.Status != 'Reverted' && i._StatusLine == 'Done') {
+				<ion-button size="small" (click)="revertTransaction(i)"> {{'Revert' | translate}} </ion-button>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>

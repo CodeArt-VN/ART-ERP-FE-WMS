@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { LoadingController, AlertController, NavController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { LoadingController, AlertController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +13,7 @@ import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.ser
 	selector: 'app-item-uom-detail',
 	templateUrl: './item-uom-detail.page.html',
 	styleUrls: ['./item-uom-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemUomDetailPage extends PageBase {

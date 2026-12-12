@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, FormArray } from '@angular/forms';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -9,18 +9,13 @@ import { lib } from 'src/app/services/static/global-functions';
 import { WmsTransactionService } from 'src/app/pages/WMS/.services/wms-transaction.service';
 import { ledgerWarningMessage, signedTransactionQuantity } from './warehouse-transaction.util';
 
-import {
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	WMS_ItemProvider,
-	WMS_LocationProvider,
-	WMS_ZoneProvider,
-} from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, WMS_ItemProvider, WMS_LocationProvider, WMS_ZoneProvider } from 'src/app/services/static/services.service';
 
 @Component({
 	selector: 'app-warehouse-transaction',
 	templateUrl: './warehouse-transaction.page.html',
 	styleUrls: ['./warehouse-transaction.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class WarehouseTransactionPage extends PageBase {

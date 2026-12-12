@@ -22,17 +22,16 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme appPrintFix class="A4 left" [ngClass]="{withFeature: pageConfig.isShowFeature}">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature no-print" vertical="top" horizontal="start" slot="fixed">
 		<ion-list>
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'Date filter' | translate}}</ion-label>
-
 				<ion-button size="small" (click)="toggleDateFilter()">
 					<ion-icon slot="icon-only" [name]="query.IDStatus=='[301]' ? 'calendar-outline' : 'calendar'"></ion-icon>
 				</ion-button>
 			</ion-list-header>
 		</ion-list>
-
 		<ion-list>
 			<ion-item lines="full">
 				<div class="c-control">
@@ -40,16 +39,8 @@
 					<input class="c-input" (change)="refresh()" id="CycleCountDate" type="date" [(ngModel)]="query.CountDate" />
 				</div>
 			</ion-item>
-
-			<ion-item
-				[color]="i.Id == selectedCycleCount? 'primary': '' "
-				button
-				detail="true"
-				lines="full"
-				class="clickable"
-				*ngFor="let i of items"
-				(click)="loadCycleCountNote(i)"
-			>
+			@for (i of items; track i) {
+			<ion-item [color]="i.Id == selectedCycleCount? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadCycleCountNote(i)">
 				<ion-label class="ion-text-wrap">
 					<ion-text>
 						<h3>{{i.WarehouseCode}} - {{i.WarehouseName}}</h3>
@@ -57,23 +48,27 @@
 					<p>
 						<b style="display: flex">
 							<div class="col-status cell">
-								<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+								<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)">
+									{{i._Status?.Name}}
+								</ion-badge>
 							</div>
-
 							<ion-text [color]="i.Id != selectedCycleCount? 'primary': 'dark'" style="line-height: 20px"> - {{'Id' | translate}}:{{i.Id}}</ion-text>
-
-							<ion-text [color]="'dark'" *ngIf="i.CountDateText" style="line-height: 20px"> - {{i.CountDateText}}</ion-text>
+							@if (i.CountDateText) {
+							<ion-text [color]="'dark'" style="line-height: 20px"> - {{i.CountDateText}}</ion-text>
+							}
 						</b>
 					</p>
 				</ion-label>
 			</ion-item>
+			}
 		</ion-list>
-
 		<img style="width: 1px; height: 1px; opacity: 0" src="assets/RPT-Logo-ART.png" />
 	</ion-fab>
+	}
 
 	<div style="overflow: auto">
-		<section class="sheet rpt" *ngFor="let s of sheets">
+		@for (s of sheets; track s) {
+		<section class="sheet rpt">
 			<table>
 				<thead>
 					<tr>
@@ -93,7 +88,6 @@
 												<img [src]="s.BranchLogoURL" (error)="$any($event.target).src='assets/RPT-Logo-ART.png'" />
 											</td>
 											<td colspan="2" class="bol title">{{'Cycle count detail listings' | translate}}</td>
-
 											<td class="bol num" colspan="2">{{s.WarehouseCode? s.WarehouseCode : '#'+s.Id}}</td>
 											<td rowspan="7" class="topQR">
 												<div>CC:{{s.Id}}</div>
@@ -102,23 +96,24 @@
 												</a>
 											</td>
 										</tr>
-
 										<tr>
 											<td class="head-c1">{{'Warehouse' | translate}}:</td>
 											<td class="bol">{{s.WarehouseName}}</td>
 											<td class="bol num" colspan="2">{{s.OrderDateText}}</td>
 										</tr>
-										<tr *ngIf="s.WarehouseAddress">
+										@if (s.WarehouseAddress) {
+										<tr>
 											<td>{{'Address' | translate}}:</td>
 											<td colspan="2">
 												<span class="bol">{{s.WarehouseAddress}} </span>
 											</td>
 										</tr>
-
-										<tr *ngIf="s.WarehousePhone">
+										} @if (s.WarehousePhone) {
+										<tr>
 											<td>{{'Phone number' | translate}}:</td>
 											<td class="bol" colspan="2">{{s.WarehousePhone}}</td>
 										</tr>
+										}
 										<tr>
 											<td>{{'Count date' | translate}}:</td>
 											<td colspan="2">
@@ -128,13 +123,14 @@
 										<tr>
 											<td>{{'Counters' | translate}}:</td>
 											<td colspan="2">
-												<span class="bol" *ngFor="let c of s.Counters ; let j = index">{{j == s.Counters.length-1? c.FullName : c.FullName+' - '}} </span>
+												@for (c of s.Counters ; track c; let j = $index) {
+												<span class="bol">{{j == s.Counters.length-1? c.FullName : c.FullName+' - '}} </span>
+												}
 												<!-- <span class="bol">{{s.WarehouseAddress}} </span> -->
 											</td>
 										</tr>
 									</tbody>
 								</table>
-
 								<div class="ds-san-pham">
 									<table cellpadding="0" cellspacing="0">
 										<tbody>
@@ -142,15 +138,20 @@
 												<td class="cen">{{'STT' | translate}}</td>
 												<td>{{'Item' | translate}}</td>
 												<td>{{'Unit' | translate}}</td>
-												<td *ngIf="s.IsShowSysQty">{{'Current quantity' | translate}}</td>
+												@if (s.IsShowSysQty) {
+												<td>{{'Current quantity' | translate}}</td>
+												}
 												<!-- <td class="num tien">Bù giá</td> -->
-												<td *ngFor="let a of s.Counters ; let j = index">{{'Counter' | translate}} {{ j+1}}</td>
-												<td *ngIf="!s.Counters || s.Counters.length ==0">{{'Counter' | translate}}</td>
+												@for (a of s.Counters ; track a; let j = $index) {
+												<td>{{'Counter' | translate}} {{ j+1}}</td>
+												} @if (!s.Counters || s.Counters.length ==0) {
+												<td>{{'Counter' | translate}}</td>
+												}
 												<td class="num tien">{{'Remark' | translate}}</td>
 											</tr>
-
 											<ng-container>
-												<tr *ngFor="let c of s.CycleCountDetails; let idx = index; ">
+												@for (c of s.CycleCountDetails; track c; let idx = $index) {
+												<tr>
 													<td class="cen">{{idx+1}}</td>
 													<td>
 														<div class="ten-kh"><b>{{c.ItemCode? c.ItemCode : c.Id }} - {{c.ItemName}} </b> <br /></div>
@@ -158,20 +159,24 @@
 													<td>
 														<div>{{c.UoMName}}</div>
 													</td>
-													<td *ngIf="s.IsShowSysQty">{{c.CurrentQuantity? c.CurrentQuantity: ''}}</td>
-													<td *ngFor="let a of s.Counters ; let j = index"></td>
-													<td *ngIf="!s.Counters || s.Counters.length ==0"></td>
+													@if (s.IsShowSysQty) {
+													<td>{{c.CurrentQuantity? c.CurrentQuantity: ''}}</td>
+													} @for (a of s.Counters ; track a; let j = $index) {
+													<td></td>
+													} @if (!s.Counters || s.Counters.length ==0) {
+													<td></td>
+													}
 													<td>
 														<div>{{c.Remark}}</div>
 													</td>
 													<!-- <td class="num "> <span *ngIf="s.OriginalDiscountFromSalesman">{{s.OriginalDiscountFromSalesmanText}}</span></td>
-													 -->
+                              -->
 												</tr>
+												}
 											</ng-container>
 										</tbody>
 									</table>
 								</div>
-
 								<div class="no-break-page">
 									<table class="chu-ky" cellpadding="0" cellspacing="0">
 										<tbody>
@@ -180,14 +185,17 @@
 													{{'Stocker' | translate}}
 													<div class="line2">{{'erp.app.pages.purchase.purchase-order-note.sign-full-name' | translate}}</div>
 												</td>
-												<td *ngFor="let c of s.Counters ; let j = index">
+												@for (c of s.Counters ; track c; let j = $index) {
+												<td>
 													{{'Counter' | translate}} {{ j+1}}
 													<div class="line2">{{'erp.app.pages.purchase.purchase-order-note.sign-full-name' | translate}}</div>
 												</td>
-												<td *ngIf="!s.Counters || s.Counters.length==0">
+												} @if (!s.Counters || s.Counters.length==0) {
+												<td>
 													{{'Counter' | translate}}
 													<div class="line2">{{'erp.app.pages.purchase.purchase-order-note.sign-full-name' | translate}}</div>
 												</td>
+												}
 											</tr>
 										</tbody>
 									</table>
@@ -196,7 +204,6 @@
 						</td>
 					</tr>
 				</tbody>
-
 				<tfoot>
 					<tr>
 						<td>
@@ -206,5 +213,6 @@
 				</tfoot>
 			</table>
 		</section>
+		}
 	</div>
 </ion-content>

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-receipt-mobile-detail',
 	templateUrl: './receipt-mobile-detail.page.html',
 	styleUrls: ['./receipt-mobile-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReceiptMobileDetailPage extends PageBase {
@@ -21,7 +22,7 @@ export class ReceiptMobileDetailPage extends PageBase {
 	carrierList = [];
 	typeList = [];
 	branchList = [];
-	listNoLock =['New','Confirmed','Scheduled','Delivering'];
+	listNoLock = ['New', 'Confirmed', 'Scheduled', 'Delivering'];
 	constructor(
 		public pageProvider: WMS_ReceiptService,
 
@@ -102,7 +103,7 @@ export class ReceiptMobileDetailPage extends PageBase {
 				this.pageConfig.canEdit = false;
 			}
 		}
-		
+
 		super.loadedData();
 
 		if (this.id == 0) {
@@ -112,7 +113,6 @@ export class ReceiptMobileDetailPage extends PageBase {
 
 		this.pageConfig.canDelivery = this.item.Status == 'Confirmed' && this.vendorView;
 		if (!this.listNoLock.includes(this.item.Status)) this.formGroup.disable();
-		
 	}
 
 	setLines() {

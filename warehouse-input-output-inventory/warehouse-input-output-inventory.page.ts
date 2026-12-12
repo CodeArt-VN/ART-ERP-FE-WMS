@@ -1,20 +1,14 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import {
-	AC_PostingPeriodProvider,
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	WMS_ItemGroupProvider,
-	WMS_ItemProvider,
-} from 'src/app/services/static/services.service';
+import { AC_PostingPeriodProvider, BRA_BranchProvider, CRM_ContactProvider, WMS_ItemGroupProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { WmsTransactionService } from '../.services/wms-transaction.service';
 
 import { concat, of, Subject } from 'rxjs';
@@ -24,6 +18,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-warehouse-input-output-inventory',
 	templateUrl: './warehouse-input-output-inventory.page.html',
 	styleUrls: ['./warehouse-input-output-inventory.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class WarehouseInputOutputInventoryPage extends PageBase {
@@ -277,9 +272,7 @@ export class WarehouseInputOutputInventoryPage extends PageBase {
 					const itemView = [...groups, ...itemsWithTreeMeta];
 
 					return this.buildFlatTree(itemView, this.items, this.isAllRowOpened).then((resp: any) => {
-						const treeItems = resp
-							.map((x) => (x.IDItem ? { ...x, HasChild: false } : x))
-							.filter((d) => d.HasChild || d.IDItem);
+						const treeItems = resp.map((x) => (x.IDItem ? { ...x, HasChild: false } : x)).filter((d) => d.HasChild || d.IDItem);
 						this.recurDifference(treeItems);
 						this.cdr.detectChanges();
 					});
@@ -391,7 +384,7 @@ export class WarehouseInputOutputInventoryPage extends PageBase {
 								Skip: 0,
 								AllUoM: true,
 								IDItemGroup: this.that.formGroup.get('IDItemGroup').value ? `[${this.that.formGroup.get('IDItemGroup').value.join(',')}]` : '[]',
-								Keyword: term
+								Keyword: term,
 							})
 							.pipe(
 								catchError(() => of([])), // empty list on error

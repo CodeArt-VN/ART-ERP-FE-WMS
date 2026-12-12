@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, CRM_ContactProvider, WMS_ItemProvider, WMS_LocationProvider, WMS_ZoneProvider } from 'src/app/services/static/services.service';
@@ -14,6 +14,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 	selector: 'app-warehouse',
 	templateUrl: 'warehouse.page.html',
 	styleUrls: ['warehouse.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class WarehousePage extends PageBase {

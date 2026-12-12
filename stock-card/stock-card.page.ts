@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { CRM_ContactProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 	selector: 'app-stock-card',
 	templateUrl: 'stock-card.page.html',
 	styleUrls: ['stock-card.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class StockCardPage extends PageBase {
@@ -47,7 +48,7 @@ export class StockCardPage extends PageBase {
 					SortBy: ['Id_desc'],
 					Take: 200,
 					Skip: 0,
-					Keyword: term
+					Keyword: term,
 				});
 			}),
 		});
@@ -169,8 +170,7 @@ export class StockCardPage extends PageBase {
 		];
 		// Initialize sheets
 
-		this.item._Branch =
-			this.subItem._Branch ?? this.env.branchList.find((x) => x.Id == this.formGroup.get('IDBranch').value);
+		this.item._Branch = this.subItem._Branch ?? this.env.branchList.find((x) => x.Id == this.formGroup.get('IDBranch').value);
 
 		// Assign other properties
 		const idItem = data.length > 0 ? data[0].IDItem : this.formGroup.get('IDItem').value;

@@ -3,9 +3,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
+	@if (items) {
 	<app-data-table
 		class="box-shadow responsive padding-number-right"
-		*ngIf="items"
 		[rows]="items"
 		[(selectedRows)]="selectedItems"
 		[(query)]="query"
@@ -28,10 +28,11 @@
 		</datatable-column>
 		<datatable-column class="col-name" name="WarehouseName" property="WarehouseName">
 			<ng-template let-i="row" datatable-cell-template>
-				{{i.WarehouseName}}
-				<small class="address" *ngIf="i.WarehouseCode">
+				{{i.WarehouseName}} @if (i.WarehouseCode) {
+				<small class="address">
 					<ion-text color="dark">{{i.WarehouseCode}}</ion-text>
 				</small>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-name" name="Truck" property="Vehicle">
@@ -46,11 +47,11 @@
 		<datatable-column class="col-date" filterControlType="date" name="Shipped date" property="ShippedDate">
 			<ng-template let-i="row" datatable-cell-template> {{i.ShippedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
 		</datatable-column>
-
 		<datatable-column class="col-status" name="Status" property="Status">
 			<ng-template let-i="row" datatable-cell-template>
-				<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+				<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 			</ng-template>
 		</datatable-column>
 	</app-data-table>
+	}
 </ion-content>

@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { AbstractControl, FormArray, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
@@ -37,6 +37,7 @@ import { ItemPlanningDataDetailPage } from '../../PURCHASE/item-planning-data-de
 	selector: 'app-item-detail',
 	templateUrl: 'item-detail.page.html',
 	styleUrls: ['item-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemDetailPage extends PageBase {
@@ -276,7 +277,7 @@ export class ItemDetailPage extends PageBase {
 		if (!this._orderIntervalDataSource) return;
 		const selected = this.selectedIntervalData ?? [];
 
-		const exists = selected.some(item => item.Name === orderInterval);
+		const exists = selected.some((item) => item.Name === orderInterval);
 		if (!exists) {
 			selected.push({ Name: orderInterval });
 		}
@@ -335,7 +336,7 @@ export class ItemDetailPage extends PageBase {
 			this.taxProvider.read(),
 			this.env.getType('PlanningMethod'),
 			this.env.getType('ProcurementMethod'),
-			this.purchaseOrderInterval.read({SortBy: ['Id_desc'],Take: 20}),
+			this.purchaseOrderInterval.read({ SortBy: ['Id_desc'], Take: 20 }),
 			this.env.getType('ProductsClassification', true),
 		]).then((values: any) => {
 			if (values[0]['Value'] && this.item?.Id == 0) {
@@ -386,9 +387,9 @@ export class ItemDetailPage extends PageBase {
 			}
 			if (values[13]) {
 				this.ProcurementMethodList = values[13];
-			}	
+			}
 			if (values[14]) {
-				this.selectedIntervalData = values[14].data?.map( (d) => d.Name );
+				this.selectedIntervalData = values[14].data?.map((d) => d.Name);
 			}
 			if (values[15]) {
 				console.log(values[15]);
@@ -401,7 +402,6 @@ export class ItemDetailPage extends PageBase {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					
 				});
 			});
 			super.preLoadData();
@@ -502,9 +502,7 @@ export class ItemDetailPage extends PageBase {
 			return;
 		}
 		const industry = this.ProductsClassificationList.find((d) => d.Code == industryCode);
-		this.DivisionList = industry
-			? this.ProductsClassificationList.filter((d) => d.IDParent == industry.Id)
-			: [];
+		this.DivisionList = industry ? this.ProductsClassificationList.filter((d) => d.IDParent == industry.Id) : [];
 	}
 
 	refresh() {
@@ -793,22 +791,20 @@ export class ItemDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.vwLotLocLPNService
-					.listByItemBranch(query)
-					.then((data: any) => {
-						data.forEach((d) => {
-							d.QtyAdjust = 0;
-							d.QtyTarget = d.QuantityOnHand;
-							this.calculateQtyTarget(d);
-							let branch = this.env.branchList.find((b) => b.Id == d.IDBranch);
-							if (branch) {
-								d.Warehouse = branch.Name;
-							}
-						});
+				this.vwLotLocLPNService.listByItemBranch(query).then((data: any) => {
+					data.forEach((d) => {
+						d.QtyAdjust = 0;
+						d.QtyTarget = d.QuantityOnHand;
+						this.calculateQtyTarget(d);
+						let branch = this.env.branchList.find((b) => b.Id == d.IDBranch);
+						if (branch) {
+							d.Warehouse = branch.Name;
+						}
+					});
 
-						this.Inventories = data;
-						this.segmentView.ShowSpinner = false;
-					})
+					this.Inventories = data;
+					this.segmentView.ShowSpinner = false;
+				})
 			)
 			.catch((error) => {
 				console.error(error);
@@ -828,23 +824,21 @@ export class ItemDetailPage extends PageBase {
 			this.env
 				.showLoading(
 					'Please wait for a few moments',
-					this.itemInBranchService
-						.getByItemAndBranch(query)
-						.then((data: any) => {
-							let formGroupIDBranch = this.formGroup.get('IDBranch').value;
-							let IDBranchItemInBranch = this.formGroup.get('IDBranchItemInBranch').value;
-							if (data) {
-								this.item = data;
-								this.formGroup?.patchValue(this.item);
-								this.formGroup?.markAsPristine();
-							} else {
-								this.item.IDItemInBranch = 0;
-								this.resetItemInBranch();
-							}
-							this.formGroup.get('IDBranchItemInBranch').setValue(IDBranchItemInBranch);
-							this.formGroup.get('IDBranch').setValue(formGroupIDBranch);
-							this.setOrderIntervalSelected(this.item?.OrderInterval);
-						})
+					this.itemInBranchService.getByItemAndBranch(query).then((data: any) => {
+						let formGroupIDBranch = this.formGroup.get('IDBranch').value;
+						let IDBranchItemInBranch = this.formGroup.get('IDBranchItemInBranch').value;
+						if (data) {
+							this.item = data;
+							this.formGroup?.patchValue(this.item);
+							this.formGroup?.markAsPristine();
+						} else {
+							this.item.IDItemInBranch = 0;
+							this.resetItemInBranch();
+						}
+						this.formGroup.get('IDBranchItemInBranch').setValue(IDBranchItemInBranch);
+						this.formGroup.get('IDBranch').setValue(formGroupIDBranch);
+						this.setOrderIntervalSelected(this.item?.OrderInterval);
+					})
 				)
 				.catch((error) => {
 					this.segmentView.ShowSpinner = false;
@@ -1054,35 +1048,33 @@ export class ItemDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.priceListService
-					.priceListByItem(this.id, this.priceListQuery)
-					.then((data: any) => {
-						data.forEach((i) => {
-							if (!i.Prices) i.Prices = [];
-							this.item.ItemUoMs?.forEach((u) => {
-								let p = i.Prices.find((d) => d.IDItemUoM == u.Id);
-								if (!p) {
-									p = {
-										Id: 0,
-										IDItemUoM: u.Id,
-										_UoM: { Id: u.Id, Name: u.Name },
-										IDItem: this.id,
-										IsManual: false,
-										Price: 0,
-										Price1: 0,
-										Price2: 0,
-									};
-									i.Prices.push(p);
-								}
-								p.IDPriceList = i.Id;
-								p.Sort = u.BaseQuantity / u.AlternativeQuantity;
-							});
-
-							i.Prices.sort((a, b) => (a.Sort > b.Sort ? 1 : b.Sort > a.Sort ? -1 : 0));
+				this.priceListService.priceListByItem(this.id, this.priceListQuery).then((data: any) => {
+					data.forEach((i) => {
+						if (!i.Prices) i.Prices = [];
+						this.item.ItemUoMs?.forEach((u) => {
+							let p = i.Prices.find((d) => d.IDItemUoM == u.Id);
+							if (!p) {
+								p = {
+									Id: 0,
+									IDItemUoM: u.Id,
+									_UoM: { Id: u.Id, Name: u.Name },
+									IDItem: this.id,
+									IsManual: false,
+									Price: 0,
+									Price1: 0,
+									Price2: 0,
+								};
+								i.Prices.push(p);
+							}
+							p.IDPriceList = i.Id;
+							p.Sort = u.BaseQuantity / u.AlternativeQuantity;
 						});
-						this.priceList = [...data];
-						this.segmentView.ShowSpinner = false;
-					})
+
+						i.Prices.sort((a, b) => (a.Sort > b.Sort ? 1 : b.Sort > a.Sort ? -1 : 0));
+					});
+					this.priceList = [...data];
+					this.segmentView.ShowSpinner = false;
+				})
 			)
 			.catch((error) => {
 				console.error(error);
@@ -1099,12 +1091,10 @@ export class ItemDetailPage extends PageBase {
 	}
 
 	savePriceDetail(p) {
-		this.priceListDetailService
-			.calcPrice(p.Id, p)
-			.then((resp: any) => {
-				this.env.showMessage('Changes saved', 'success');
-				this.loadPriceList();
-			});
+		this.priceListDetailService.calcPrice(p.Id, p).then((resp: any) => {
+			this.env.showMessage('Changes saved', 'success');
+			this.loadPriceList();
+		});
 	}
 
 	saveItemInBranch() {
@@ -1385,7 +1375,7 @@ export class ItemDetailPage extends PageBase {
 			componentProps: {
 				item: i,
 				id: i.Id,
-				FromPage:'Item'
+				FromPage: 'Item',
 			},
 			cssClass: 'modal90vh',
 		});

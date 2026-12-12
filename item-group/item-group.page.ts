@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { WMS_ItemGroupProvider } from 'src/app/services/static/services.service';
@@ -8,6 +8,7 @@ import { WMS_ItemGroupProvider } from 'src/app/services/static/services.service'
 	selector: 'app-item-group',
 	templateUrl: 'item-group.page.html',
 	styleUrls: ['item-group.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemGroupPage extends PageBase {

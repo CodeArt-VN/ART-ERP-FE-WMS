@@ -1,5 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { IonicModule } from '@ionic/angular/lazy';
 
 import { CycleCountDetailPage } from './cycle-count-detail.page';
 
@@ -7,7 +7,7 @@ describe('CycleCountDetailPage', () => {
 	let component: CycleCountDetailPage;
 	let fixture: ComponentFixture<CycleCountDetailPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [CycleCountDetailPage],
 			imports: [IonicModule.forRoot()],

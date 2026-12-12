@@ -1,5 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { IonicModule } from '@ionic/angular/lazy';
 
 import { ShippingPage } from './shipping.page';
 
@@ -7,7 +7,7 @@ describe('ShippingPage', () => {
 	let component: ShippingPage;
 	let fixture: ComponentFixture<ShippingPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [ShippingPage],
 			imports: [IonicModule.forRoot()],

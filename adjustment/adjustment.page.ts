@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-adjustment',
 	templateUrl: 'adjustment.page.html',
 	styleUrls: ['adjustment.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class AdjustmentPage extends PageBase {
@@ -41,13 +42,11 @@ export class AdjustmentPage extends PageBase {
 		let sorted: SortConfig[] = [{ Dimension: 'Id', Order: 'DESC' }];
 		this.pageConfig.sort = sorted;
 
-		Promise.all([
-			this.sysConfigService.getConfig(this.env.selectedBranch, ['AdjustmentUsedApprovalModule']),
-		]).then((values: any) => {
+		Promise.all([this.sysConfigService.getConfig(this.env.selectedBranch, ['AdjustmentUsedApprovalModule'])]).then((values: any) => {
 			if (values[0]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[0]
+					...values[0],
 				};
 				if (this.pageConfig.AdjustmentUsedApprovalModule) {
 					this.pageConfig.canApprove = false;

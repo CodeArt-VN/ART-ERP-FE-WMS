@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SHIP_VehicleProvider, WMS_ItemProvider, WMS_PackingDetailProvider } from 'src/app/services/static/services.service';
@@ -18,6 +18,7 @@ import { TransactionModalPage } from '../transaction-modal/transaction-modal.pag
 	selector: 'app-packing-order-detail',
 	templateUrl: 'packing-order-detail.page.html',
 	styleUrls: ['packing-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PackingOrderDetailPage extends PageBase {
@@ -224,7 +225,7 @@ export class PackingOrderDetailPage extends PageBase {
 		} else {
 			let groups = <FormArray>this.formGroup.controls.PackingDetails;
 			let obj = [];
-			groups.controls.forEach((group: FormGroup) => {
+			groups.controls.forEach((group: any) => {
 				const currentStatus = group.get('Status').value;
 				if (currentStatus == 'Active') {
 					if (this.item._IsPackedAll) {
@@ -328,7 +329,7 @@ export class PackingOrderDetailPage extends PageBase {
 			const findChild = (parentId: any) => {
 				let groups = (<FormArray>this.formGroup.get('PackingDetails')).controls;
 
-				groups.forEach((group: FormGroup) => {
+				groups.forEach((group: any) => {
 					const currentParentId = group.get('IDParent').value;
 					const currentId = group.get('Id').value;
 
