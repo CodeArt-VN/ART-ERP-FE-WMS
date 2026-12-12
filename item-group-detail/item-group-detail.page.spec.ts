@@ -45,6 +45,19 @@ describe('ItemGroupDetailPage', () => {
 			branchList: component.branchList,
 		} as any;
 		component.pageProvider = {
+			listItemGroupAccountInBranch: jasmine.createSpy('listItemGroupAccountInBranch').and.returnValue(
+				Promise.resolve([
+					{
+						Id: 55,
+						IDBranch: 1,
+						IDItemGroup: 10,
+						Account: '111',
+						AccountInventory: '156',
+						AccountCostOfGoodsSold: '',
+						AccountPriceDifference: '',
+					},
+				])
+			),
 			commonService: {
 				connect: () => ({
 					toPromise: () =>
