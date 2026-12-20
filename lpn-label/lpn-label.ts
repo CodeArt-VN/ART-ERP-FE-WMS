@@ -324,10 +324,10 @@ export class LPNLabelPage extends PageBase {
 			o.GrossWeight = ((UoM.Weight * o.UoMQuantityExpected) / 1000).toFixed(3);
 			o.NetWeight = ((UoM.Weight * o.UoMQuantityExpected) / 1000).toFixed(3);
 
-			o.MalnufactureDate = lib.dateFormat(o.MalnufactureDate, 'dd/mm/yyyy');
-			o.ExpiredDate = lib.dateFormat(o.ExpiredDate, 'dd/mm/yyyy');
+			o.MalnufactureDate = lib.formatDisplayDate(o.MalnufactureDate);
+			o.ExpiredDate = lib.formatDisplayDate(o.ExpiredDate);
 
-			o.ArrivalDateText = lib.dateFormat(o.ArrivalDate, 'dd/mm/yy hh:MM');
+			o.ArrivalDateText = lib.formatDisplayDateTime(o.ArrivalDate);
 			o.StatusText = o.Status;
 			QRCode.toDataURL(
 				'PO:' + o.IDPurchaseOrder,

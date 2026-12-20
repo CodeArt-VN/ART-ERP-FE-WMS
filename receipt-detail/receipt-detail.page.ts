@@ -110,7 +110,7 @@ export class ReceiptDetailPage extends PageBase {
 
 	loadedData() {
 		if (this.item) {
-			this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'hh:MM dd/mm/yyyy');
+			this.item.OrderDateText = lib.formatDisplayDateTime(this.item.OrderDate);
 			if (this.item.Lines) {
 				this.item.Lines.sort((a, b) => (a.Id > b.Id ? 1 : b.Id > a.Id ? -1 : 0));
 				this.item.Lines.forEach((l) => {

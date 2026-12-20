@@ -38,7 +38,7 @@ export class BatchPickingPage extends PageBase {
 		this.pageConfig.isShowFeature = true;
 
 		let today = new Date();
-		this.ngayIn = lib.dateFormat(today, 'dd/mm/yy hh:MM');
+		this.ngayIn = lib.formatDisplayDateTime(today);
 		//this.query.DeliveryDate = lib.dateFormat(today.setDate(today.getDate() + 1), 'yyyy-mm-dd');
 		this.query.IDStatus = '[301]';
 	}
@@ -61,8 +61,8 @@ export class BatchPickingPage extends PageBase {
 
 	loadedData(event) {
 		this.items.forEach((i) => {
-			i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
-			i.DeliveryTimeText = lib.dateFormat(i.DeliveryDate, 'hh:MM');
+			i.DeliveryDateText = lib.formatDisplayDateTime(i.DeliveryDate);
+			i.DeliveryTimeText = lib.formatDisplayTime(i.DeliveryDate);
 			i._Status = this.statusList.find((d) => d.Id == i.IDStatus);
 		});
 		super.loadedData(event);
@@ -107,7 +107,7 @@ export class BatchPickingPage extends PageBase {
 						for (let si = 0; si < this.sheets.length; si++) {
 							const s = this.sheets[si];
 							let itemList = [];
-							s.DeliveryDateText = lib.dateFormat(s.DeliveryDate, 'dd/mm/yy hh:MM');
+							s.DeliveryDateText = lib.formatDisplayDateTime(s.DeliveryDate);
 							s.NumberOfOrders = 0;
 							// s.TotalOrders = 0;
 							let warehouse = this.warehouses.find((d) => d.Id == s.WarehouseId);

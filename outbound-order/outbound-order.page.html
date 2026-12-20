@@ -38,13 +38,13 @@
 		</datatable-column>
 		<datatable-column class="col-code" name="Tag" property="PackingTag"> </datatable-column>
 		<datatable-column class="col-date" filterControlType="date" name="Order date" property="OrderDate">
-			<ng-template let-i="row" datatable-cell-template> {{i.OrderDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
+			<ng-template let-i="row" datatable-cell-template> {{i.OrderDate | erpDate:'dd/MM/yyyy HH:mm'}} </ng-template>
 		</datatable-column>
 		<datatable-column class="col-date" filterControlType="date" name="Delivery date" property="DeliveryDate">
-			<ng-template let-i="row" datatable-cell-template> {{i.DeliveryDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
+			<ng-template let-i="row" datatable-cell-template> {{i.DeliveryDate | erpDate:'dd/MM/yyyy HH:mm'}} </ng-template>
 		</datatable-column>
 		<datatable-column class="col-date" filterControlType="date" name="Shipped date" property="ShippedDate">
-			<ng-template let-i="row" datatable-cell-template> {{i.ShippedDate | date:'dd/MM/yyyy HH:mm'}} </ng-template>
+			<ng-template let-i="row" datatable-cell-template> {{i.ShippedDate | erpDate:'dd/MM/yyyy HH:mm'}} </ng-template>
 		</datatable-column>
 		<datatable-column class="col-status" name="Status" property="Status">
 			<ng-template let-i="row" datatable-cell-template>

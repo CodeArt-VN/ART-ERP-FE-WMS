@@ -74,9 +74,9 @@
 													</p>
 													@if (formGroup.get('TransactionDateFrom').value && formGroup.get('TransactionDateTo').value) {
 													<p class="ion-no-margin">
-														{{'From date' | translate}}: {{fromDate | date:'dd/MM/yyyy'}}
-														<span class="ion-text-lowercase">{{'To date' | translate}}:</span> {{toDate | date:'dd/MM/yyyy'}}, {{'Created
-														date'|translate}}: {{currentDate | date:'hh:mm dd/MM/yyyy'}}
+														{{'From date' | translate}}: {{fromDate | erpDate:'dd/MM/yyyy'}}
+														<span class="ion-text-lowercase">{{'To date' | translate}}:</span> {{toDate | erpDate:'dd/MM/yyyy'}}, {{'Created
+														date'|translate}}: {{currentDate | erpDate:'hh:mm dd/MM/yyyy'}}
 													</p>
 													} @if (!formGroup.get('TransactionDateFrom').value || !formGroup.get('TransactionDateTo').value) {
 													<p class="ion-no-margin">{{'Created date'|translate}}: {{currentDate|date: 'hh:mm dd/MM/yyyy'}}</p>

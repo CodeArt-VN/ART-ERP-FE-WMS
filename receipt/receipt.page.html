@@ -90,7 +90,7 @@
 		</datatable-column>
 
 		<datatable-column class="col-date" name="Expected date" property="ExpectedReceiptDate" filterControlType="date">
-			<ng-template let-i="row" datatable-cell-template> {{i.ExpectedReceiptDate | date:'dd/MM/yy HH:mm'}} </ng-template>
+			<ng-template let-i="row" datatable-cell-template> {{i.ExpectedReceiptDate | erpDate:'dd/MM/yy HH:mm'}} </ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-date col-estReceivingDate" name="Receipt date" property="ReceiptedDate" filterControlType="date">

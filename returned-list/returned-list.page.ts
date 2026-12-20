@@ -34,7 +34,7 @@ export class ReturnedLlistPage extends PageBase {
 		this.pageConfig.isShowFeature = true;
 
 		let today = new Date();
-		this.ngayIn = lib.dateFormat(today, 'dd/mm/yy hh:MM');
+		this.ngayIn = lib.formatDisplayDateTime(today);
 		//this.query.DeliveryDate = lib.dateFormat(today.setDate(today.getDate() + 1), 'yyyy-mm-dd');
 		this.query.IDStatus = '[306]';
 	}
@@ -50,8 +50,8 @@ export class ReturnedLlistPage extends PageBase {
 
 	loadedData(event) {
 		this.items.forEach((i) => {
-			i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
-			i.DeliveryTimeText = lib.dateFormat(i.DeliveryDate, 'hh:MM');
+			i.DeliveryDateText = lib.formatDisplayDateTime(i.DeliveryDate);
+			i.DeliveryTimeText = lib.formatDisplayTime(i.DeliveryDate);
 		});
 		super.loadedData(event);
 	}
@@ -111,7 +111,7 @@ export class ReturnedLlistPage extends PageBase {
 								warehouse.count++;
 							}
 
-							s.DeliveryDateText = lib.dateFormat(s.DeliveryDate, 'dd/mm/yy hh:MM');
+							s.DeliveryDateText = lib.formatDisplayDateTime(s.DeliveryDate);
 
 							for (let i = 0; i < s.ShipmentOrder.length; i++) {
 								const o = s.ShipmentOrder[i];

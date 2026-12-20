@@ -62,8 +62,8 @@ export class ReceiptPage extends PageBase {
 
 	loadedData(event) {
 		this.items.forEach((i) => {
-			i.ExpectedReceiptDateText = lib.dateFormat(i.ExpectedReceiptDate, 'dd/mm/yy hh:MM');
-			i.ReceiptedDateText = lib.dateFormat(i.ReceiptedDate, 'dd/mm/yy hh:MM');
+			i.ExpectedReceiptDateText = lib.formatDisplayDateTime(i.ExpectedReceiptDate);
+			i.ReceiptedDateText = lib.formatDisplayDateTime(i.ReceiptedDate);
 			i.StatusText = lib.getAttrib(i.Status, this.statusList, 'Name', '', 'Code');
 			i.StatusColor = lib.getAttrib(i.Status, this.statusList, 'Color', '', 'Code');
 			i.TypeText = lib.getAttrib(i.Type, this.typeList, 'Name', '', 'Code');

@@ -55,7 +55,7 @@ export class WarehouseItemLotComponent extends PageBase {
 			i.GrossWeightText = lib.formatMoney(i.GrossWeight / 1000, 3);
 			i.NetWeightText = lib.formatMoney(i.NetWeight / 1000, 3);
 
-			i.Lottable5Text = lib.dateFormat(i.Lottable5, 'dd/mm/yyyy');
+			i.Lottable5Text = lib.formatDisplayDate(i.Lottable5);
 		});
 		super.loadedData(event);
 	}

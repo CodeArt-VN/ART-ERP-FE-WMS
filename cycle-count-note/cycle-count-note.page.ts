@@ -60,7 +60,7 @@ export class CycleCountNotePage extends PageBase {
 		this.items.forEach((i) => {
 			i._Status = this.statusList.find((d) => d.Id == i.IDStatsus || (i.Status && d.Code == i.Status));
 			if (i.CountDate) {
-				i.CountDateText = lib.dateFormat(i.CountDate, 'dd/mm/yyyy hh:MM');
+				i.CountDateText = lib.formatDisplayDateTime(i.CountDate);
 			}
 		});
 		super.loadedData(event);
@@ -124,7 +124,7 @@ export class CycleCountNotePage extends PageBase {
 						for (let si = 0; si < this.sheets.length; si++) {
 							const s = this.sheets[si];
 							s.QRC = i.QRC;
-							s.CycleCountDateText = lib.dateFormat(s.CountDate, 'dd/mm/yy');
+							s.CycleCountDateText = lib.formatDisplayDate(s.CountDate);
 						}
 
 						this.submitAttempt = false;
