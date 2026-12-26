@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { ShareModule } from 'src/app/share.module';
 import { StorerDetailPage } from './storer-detail.page';
 import { MapCompsModule } from 'src/app/components/map-comps/map-comps.module';
@@ -15,7 +15,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-	imports: [CommonModule, FormsModule, IonicModule, ReactiveFormsModule, ShareModule, MapCompsModule, RouterModule.forChild(routes)],
+	imports: [CommonModule, FormsModule, IonicStandaloneModule, ReactiveFormsModule, ShareModule, MapCompsModule, RouterModule.forChild(routes)],
 	declarations: [StorerDetailPage],
 })
 export class StorerDetailPageModule {}

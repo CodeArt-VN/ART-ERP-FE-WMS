@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +8,7 @@ import { ShippingDetailPage } from './shipping-detail.page';
 import { TransactionModalPage } from '../transaction-modal/transaction-modal.page';
 
 @NgModule({
-	imports: [IonicModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: ShippingDetailPage }])],
+	imports: [IonicStandaloneModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: ShippingDetailPage }])],
 	declarations: [ShippingDetailPage, TransactionModalPage],
 })
 export class ShippingDetailPageModule {}

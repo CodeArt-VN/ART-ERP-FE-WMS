@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { CommonModule } from '@angular/common';
 import { ShareModule } from 'src/app/share.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -8,7 +8,7 @@ import { WarehouseItemLocationLotLpnComponent } from './warehouse-item-location-
 import { WarehouseItemLotComponent } from './warehouse-item-lot/warehouse-item-lot.component';
 
 @NgModule({
-	imports: [IonicModule, CommonModule, ShareModule, FormsModule, ReactiveFormsModule],
+	imports: [IonicStandaloneModule, CommonModule, ShareModule, FormsModule, ReactiveFormsModule],
 	declarations: [WarehouseItemLocationComponent, WarehouseItemLocationLotLpnComponent, WarehouseItemLotComponent],
 	exports: [WarehouseItemLocationComponent, WarehouseItemLocationLotLpnComponent, WarehouseItemLotComponent],
 })

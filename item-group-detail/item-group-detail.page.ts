@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController, PopoverController } from '@ionic/angular/lazy';
+import { AlertController, LoadingController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';

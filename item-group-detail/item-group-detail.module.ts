@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule, Routes } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +9,7 @@ import { ShareModule } from 'src/app/share.module';
 const routes: Routes = [{ path: '', component: ItemGroupDetailPage }];
 
 @NgModule({
-	imports: [IonicModule, CommonModule, FormsModule, ShareModule, ReactiveFormsModule, RouterModule.forChild(routes)],
+	imports: [IonicStandaloneModule, CommonModule, FormsModule, ShareModule, ReactiveFormsModule, RouterModule.forChild(routes)],
 	declarations: [ItemGroupDetailPage],
 })
 export class ItemGroupDetailPageModule {}

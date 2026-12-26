@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +8,7 @@ import { PutawayStrategyDetailPage } from './putaway-strategy-detail.page';
 // import { PutawayStrategyDetailPage } from './transferring-goods-detail.page';
 
 @NgModule({
-	imports: [IonicModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: PutawayStrategyDetailPage }])],
+	imports: [IonicStandaloneModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: PutawayStrategyDetailPage }])],
 	declarations: [PutawayStrategyDetailPage],
 })
 export class PutawayStrategyDetailPageModule {}

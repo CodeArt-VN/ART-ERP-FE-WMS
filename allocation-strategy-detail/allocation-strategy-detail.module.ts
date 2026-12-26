@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +8,7 @@ import { AllocationStrategyDetailPage } from './allocation-strategy-detail.page'
 // import { AllocationStrategyDetailPage } from './transferring-goods-detail.page';
 
 @NgModule({
-	imports: [IonicModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: AllocationStrategyDetailPage }])],
+	imports: [IonicStandaloneModule, CommonModule, FormsModule, ShareModule, RouterModule.forChild([{ path: '', component: AllocationStrategyDetailPage }])],
 	declarations: [AllocationStrategyDetailPage],
 })
 export class AllocationStrategyDetailPageModule {}

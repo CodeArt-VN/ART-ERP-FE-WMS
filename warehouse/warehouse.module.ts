@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +8,7 @@ import { ShareModule } from 'src/app/share.module';
 import { WarehouseComponentsModule } from './components/warehouse-components.module';
 
 @NgModule({
-	imports: [CommonModule, FormsModule, IonicModule, ReactiveFormsModule, WarehouseComponentsModule, ShareModule, RouterModule.forChild([{ path: '', component: WarehousePage }])],
+	imports: [CommonModule, FormsModule, IonicStandaloneModule, ReactiveFormsModule, WarehouseComponentsModule, ShareModule, RouterModule.forChild([{ path: '', component: WarehousePage }])],
 	declarations: [WarehousePage],
 })
 export class WarehousePageModule {}
