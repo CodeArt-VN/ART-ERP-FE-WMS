@@ -98,7 +98,7 @@
 									@if (i) {
 									<div>
 										<div>
-											@for (l of i.levels; track l) {
+											@for (l of i.levels; track $index) {
 											<span>&nbsp;&nbsp;&nbsp;</span>
 											}
 											<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -155,7 +155,7 @@
 									<div class="col-del cell"></div>
 									}
 								</header>
-								@for (g of formGroup.get('Lines')['controls']; track g; let idx = $index) {
+								@for (g of formGroup.get('Lines')['controls']; track g.get('Id')?.value ?? $index; let idx = $index) {
 								<ng-container [formGroup]="g">
 									<div class="row">
 										<div class="col-id cell">{{idx+1}}</div>
@@ -200,7 +200,7 @@
 												class="c-input c-dropdown"
 												(change)="saveOrder()"
 											>
-												@for (t of g.controls._UoMs.value; track t) {
+												@for (t of g.controls._UoMs.value; track t?.Id ?? $index) {
 												<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
 												}
 											</select>
@@ -346,7 +346,7 @@
 										<div class="col-del cell"></div>
 										} }
 									</div>
-									} @if (g.controls._IsShowPallets.value) { @for (p of g.get('Pallets')['controls']; track p; let jdx = $index) {
+									} @if (g.controls._IsShowPallets.value) { @for (p of g.get('Pallets')['controls']; track p.get('Id')?.value ?? $index; let jdx = $index) {
 									<div class="row sub-row">
 										<ng-container [formGroup]="p">
 											<div class="col-id cell"><span class="spacing"></span><span class="spacing"></span> {{idx+1}}.{{jdx+1}}</div>
@@ -355,7 +355,7 @@
 											</div>
 											<div class="col-uom cell">
 												<select formControlName="IDUoM" class="c-input c-dropdown">
-													@for (t of g.controls._UoMs.value; track t) {
+													@for (t of g.controls._UoMs.value; track t?.Id ?? $index) {
 													<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
 													}
 												</select>
@@ -580,7 +580,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -614,7 +614,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -646,7 +646,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -708,7 +708,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{i.Name}}</span>

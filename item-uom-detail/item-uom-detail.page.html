@@ -29,7 +29,7 @@
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="changeUoM($event)" [value]="id">
-					@for (u of items; track u) {
+					@for (u of items; track u?.Id ?? $index) {
 					<ion-segment-button [value]="u.Id">
 						<ion-label
 							>{{u.Name}} @if (u.IsBaseUoM) {

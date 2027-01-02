@@ -46,7 +46,7 @@
 							@if (i) {
 							<div>
 								<div>
-									@for (l of i.levels; track l) {
+									@for (l of i.levels; track $index) {
 									<span>&nbsp;&nbsp;&nbsp;</span>
 									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -75,7 +75,7 @@
 							@if (i) {
 							<div>
 								<div>
-									@for (l of i.levels; track l) {
+									@for (l of i.levels; track $index) {
 									<span>&nbsp;&nbsp;&nbsp;</span>
 									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -104,7 +104,7 @@
 							@if (i) {
 							<div>
 								<div>
-									@for (l of i.levels; track l) {
+									@for (l of i.levels; track $index) {
 									<span>&nbsp;&nbsp;&nbsp;</span>
 									}
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
@@ -160,7 +160,7 @@
 					<ion-label color="dark">{{'Detail listing' | translate}}</ion-label>
 				</ion-list-header>
 				<ion-list>
-					@for (i of optionGroup; track i) {
+					@for (i of optionGroup; track i.Code ?? $index) {
 					<ion-item [color]="segmentView == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
 						<ion-label class="ion-text-wrap">
 							<h3>{{'erp.app.pages.wms.warehouse.' + i.Code | translate}}</h3>

@@ -109,7 +109,7 @@
 					<tr>
 						<td>
 							<div class="top-zone">
-								@for (l of items; track l; let j = $index) {
+								@for (l of items; track l?.Id ?? $index; let j = $index) {
 								<div class="label" [ngClass]="{odd: j % 2 != 0}">
 									<div class="l-frame">
 										<div class="l-img-code">

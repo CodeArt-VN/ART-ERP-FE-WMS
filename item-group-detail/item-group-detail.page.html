@@ -82,7 +82,7 @@
 						>
 							<datatable-column class="col-name" name="Company" property="CompanyName">
 								<ng-template let-i="row" datatable-cell-template>
-									@for (w of i.levels; track w; let k = $index) { @if (k > 0) {
+									@for (w of i.levels; track $index; let k = $index) { @if (k > 0) {
 									<span class="spacing"></span>
 									} }
 									<ion-text color="primary" class="bold">{{ i.CompanyName }}</ion-text>
@@ -172,7 +172,7 @@
 						<app-page-message [itemsLength]="companyAccountRows.length" [showSpinner]="false" [showImg]="false" minHeight="120px"></app-page-message>
 						@if (companyAccountRows.length) {
 						<ion-accordion-group [multiple]="true">
-							@for (row of companyAccountRows; track row) {
+							@for (row of companyAccountRows; track row?.Id ?? $index) {
 							<ion-accordion [value]="'' + row.IDBranch" toggleIcon="chevron-down-outline">
 								<ion-item slot="header">
 									<ion-label>

@@ -18,7 +18,7 @@
 					<ion-segment-button value="s1">
 						<ion-label>{{'General information' | translate}}</ion-label>
 					</ion-segment-button>
-					@for (c of formGroup.get('StorerConfig')['controls']; track c; let idx = $index) {
+					@for (c of formGroup.get('StorerConfig')['controls']; track c.get('Id')?.value ?? $index; let idx = $index) {
 					<ion-segment-button [value]="idx">
 						@if (c.controls.WarehouseName.value) {
 						<ion-label>{{c.controls.WarehouseName.value}}</ion-label>
@@ -108,7 +108,7 @@
 					</form>
 				</ion-grid>
 			</div>
-			} @for (g of formGroup.get('StorerConfig')['controls']; track g; let idx = $index) { @if (('' + segmentView) === ('' + idx)) {
+			} @for (g of formGroup.get('StorerConfig')['controls']; track g.get('Id')?.value ?? $index; let idx = $index) { @if (('' + segmentView) === ('' + idx)) {
 			<div>
 				<div class="ion-padding">
 					<ion-grid fixed>
@@ -315,7 +315,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{ i.Name }}</span>
@@ -347,7 +347,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{ i.Name }}</span>
@@ -379,7 +379,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{ i.Name }}</span>
@@ -411,7 +411,7 @@
 												@if (i) {
 												<div>
 													<div>
-														@for (l of i.levels; track l) {
+														@for (l of i.levels; track $index) {
 														<span>&nbsp;&nbsp;&nbsp;</span>
 														}
 														<span [ngOptionHighlight]="search">{{ i.Name }}</span>

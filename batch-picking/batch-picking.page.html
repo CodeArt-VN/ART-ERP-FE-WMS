@@ -48,7 +48,7 @@
 			}
 		</ion-list>
 		<ion-list>
-			@for (i of items; track i) {
+			@for (i of items; track i?.Id ?? $index) {
 			<ion-item lines="full">
 				<ion-checkbox slot="start" (click)="i.checked =!i.checked; changeSelection(i)"></ion-checkbox>
 				<ion-label class="ion-text-wrap">
@@ -97,7 +97,7 @@
 	}
 
 	<div style="overflow: auto">
-		@for (s of warehouses; track s) { @if (s.count > 1) {
+		@for (s of warehouses; track s?.Id ?? $index) { @if (s.count > 1) {
 		<section class="sheet rpt">
 			<table>
 				<thead>
@@ -137,13 +137,13 @@
 											<td class="num">{{'LCL' | translate}}</td>
 											<td class="ghi-chu cen">{{'Remark' | translate}}</td>
 										</tr>
-										@for (i of s.itemList; track i; let idx = $index) { @if (i.isShowGroup) {
+										@for (i of s.itemList; track i?.Id ?? $index; let idx = $index) { @if (i.isShowGroup) {
 										<tr class="head">
 											<td colspan="5">
 												<div class="ten-sp">{{i.ItemGroupName}}</div>
 											</td>
 										</tr>
-										} @for (uom of i.UoMs; track uom; let gdx = $index) {
+										} @for (uom of i.UoMs; track uom?.Id ?? $index; let gdx = $index) {
 										<tr>
 											@if (gdx == 0) {
 											<td class="cen" [attr.rowspan]="i.UoMs.length">{{idx+1}}</td>
@@ -222,7 +222,7 @@
 				</tfoot>
 			</table>
 		</section>
-		} } @for (s of sheets; track s) {
+		} } @for (s of sheets; track s?.Id ?? $index) {
 		<section class="sheet rpt">
 			<table>
 				<thead>
@@ -272,7 +272,7 @@
 											<td class="num">{{'LCL' | translate}}</td>
 											<td class="ghi-chu cen">{{'Remark' | translate}}</td>
 										</tr>
-										@for (i of s.Items; track i; let idx = $index) { @for (uom of i.UoMs; track uom; let gdx = $index) {
+										@for (i of s.Items; track i?.Id ?? $index; let idx = $index) { @for (uom of i.UoMs; track uom?.Id ?? $index; let gdx = $index) {
 										<tr>
 											@if (gdx == 0) {
 											<td class="cen" [attr.rowspan]="i.UoMs.length">{{idx+1}}</td>

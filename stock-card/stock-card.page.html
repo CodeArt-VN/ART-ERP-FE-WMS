@@ -106,7 +106,7 @@
                           <td class="num">T.GTGT</td>
                           <td class="num">TT sau thuế</td> -->
 												</tr>
-												@for (i of item.data; track i; let gdx = $index) {
+												@for (i of item.data; track i?.Id ?? $index; let gdx = $index) {
 												<tr class="tr-dash">
 													<td class="cen">{{gdx+1}}</td>
 													<td class="ngay-hd">{{i.TransactionDate |date:'dd/MM/yy hh:mm'}}</td>

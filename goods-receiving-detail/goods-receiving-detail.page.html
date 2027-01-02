@@ -72,7 +72,7 @@
 					</ion-card-header>
 					<form [formGroup]="formGroup">
 						<ng-container formArrayName="Lines">
-							@for (g of formGroup.get('Lines')['controls']; track g; let idx = $index) {
+							@for (g of formGroup.get('Lines')['controls']; track g.get('Id')?.value ?? $index; let idx = $index) {
 							<ion-card-content class="info barcode">
 								<ng-container [formGroup]="g">
 									<div class="field"><b>{{g['value']?._Item?.Code}}</b> - {{g['value']?._Item?.Name}}</div>

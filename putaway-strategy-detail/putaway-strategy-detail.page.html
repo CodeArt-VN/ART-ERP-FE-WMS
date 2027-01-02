@@ -56,7 +56,7 @@
 											</ion-list-header>
 											<ion-accordion-group [multiple]="true" [value]="openedFields" (ionChange)="accordionGroupChange($event)">
 												<ion-reorder-group (ionItemReorder)="doReorder($event, formGroup.get('PutawayStrategyDetails')['controls'])" [disabled]="false">
-													@for (g of formGroup.get('PutawayStrategyDetails')['controls']; track g; let idx = $index) {
+													@for (g of formGroup.get('PutawayStrategyDetails')['controls']; track g.get('Id')?.value ?? $index; let idx = $index) {
 													<ion-accordion [value]="g.get('Id').value">
 														<ion-item slot="header" [style.order]="g.get('Sort').value" lines="full">
 															<ion-label style="margin-right: 0" class="ion-text-wrap clickable">

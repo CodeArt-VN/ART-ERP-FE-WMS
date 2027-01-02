@@ -169,7 +169,7 @@
 							</div>
 							}
 							<div class="col-qty cell">{{'Current quantity' | translate}}</div>
-							@if (formGroup.get('CountType').value =='Validation') { @for (c of formGroup.controls?._Counters?.value; track c; let j = $index) {
+							@if (formGroup.get('CountType').value =='Validation') { @for (c of formGroup.controls?._Counters?.value; track c?.Id ?? $index; let j = $index) {
 							<div class="col-qty cell">{{'Counter' | translate}} {{ (j+1)}}</div>
 							} } @if (formGroup.get('CountType').value == 'Simple') {
 							<div class="col-qty cell">{{'Counter' | translate}}</div>
@@ -192,7 +192,7 @@
 							<div class="col-name cell"></div>
 							}
 							<div class="col-qty cell"></div>
-							@if (formGroup.get('CountType').value == 'Validation') { @for (c of item.CycleCountTasks; track c) { @if (c.Status == 'New') {
+							@if (formGroup.get('CountType').value == 'Validation') { @for (c of item.CycleCountTasks; track c?.Id ?? $index) { @if (c.Status == 'New') {
 							<div class="col-qty cell clickable">
 								<a (click)="changeStatusTask(c, $event)">Close</a>
 							</div>
@@ -206,7 +206,7 @@
 							<div class="col-qty cell"></div>
 							} }
 						</div>
-						} @for (c of formGroup.get('CycleCountDetails')['controls']; track c) { @if (c.get('IsShowInModal').value == true) {
+						} @for (c of formGroup.get('CycleCountDetails')['controls']; track c.get('Id')?.value ?? $index) { @if (c.get('IsShowInModal').value == true) {
 						<div class="row">
 							<div class="col-checkbox cell" style="text-align: center">
 								<app-input-control [field]="{id:'IsCheckedModal', type : 'checkbox', form : c, }" (change)="changeSelection(c,'modal', $event)"></app-input-control>
@@ -231,9 +231,9 @@
 							<div class="col-name cell">{{c.get('LotName').value}}</div>
 							}
 							<div class="col-qty cell">{{c.get('CurrentQuantity').value}}</div>
-							@if (formGroup.get('CountType').value == 'Validation') { @for (d of item.CycleCountTasks; track d) {
+							@if (formGroup.get('CountType').value == 'Validation') { @for (d of item.CycleCountTasks; track d?.Id ?? $index) {
 							<div class="col-qty cell clickable">
-								@for (taskDetail of c.get('CycleCountTaskDetails').value; track taskDetail; let j = $index) { @if (taskDetail.IDTask == d.Id) { @if
+								@for (taskDetail of c.get('CycleCountTaskDetails').value; track taskDetail?.Id ?? $index; let j = $index) { @if (taskDetail.IDTask == d.Id) { @if
 								(c.get('Status').value != 'Closed' && taskDetail.Status == 'Closed') {
 								<div
 									(click)="setCounterForCycleCountDetail(c,taskDetail)"
@@ -376,14 +376,14 @@
 					</datatable-column>
 					<datatable-column class="col-number" name="Counter" property="value">
 						<ng-template let-g="row" let-idx="idx" datatable-cell-template>
-							@if (item.CycleCountTasks.length>0) { @for (d of item.CycleCountTasks; track d) {
+							@if (item.CycleCountTasks.length>0) { @for (d of item.CycleCountTasks; track d?.Id ?? $index) {
 							<div class="col-qty cell clickable">
-								@for (taskDetail of g.get('CycleCountTaskDetails')?.value; track taskDetail; let j = $index) { @if (taskDetail.IDTask == d.Id) {
+								@for (taskDetail of g.get('CycleCountTaskDetails')?.value; track taskDetail?.Id ?? $index; let j = $index) { @if (taskDetail.IDTask == d.Id) {
 								{{taskDetail.CountedQuantity}} } }
 							</div>
 							} } @if ((item.CycleCountTasks?.length ?? 0) <= 0) { @if (!formGroup.controls?._Counters?.value && formGroup.get('CountType').value =='Simple') {
 							<div class="col-qty cell"></div>
-							} @for (c of formGroup.controls?._Counters?.value; track c) {
+							} @for (c of formGroup.controls?._Counters?.value; track c?.Id ?? $index) {
 							<div class="col-qty cell"></div>
 							} }
 						</ng-template>

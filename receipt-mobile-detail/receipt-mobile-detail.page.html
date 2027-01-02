@@ -33,7 +33,7 @@
 							</ion-text>
 						</ion-card-title>
 					</ion-card-header>
-					@for (i of formGroup.get('Lines')['controls']; track i; let idx = $index) {
+					@for (i of formGroup.get('Lines')['controls']; track i.get('Id')?.value ?? $index; let idx = $index) {
 					<ion-card-content class="info barcode">
 						<form [formGroup]="i">
 							<div class="field"><b>{{i.get('_Item')?.value?.Code}}</b> - {{i.get('_Item')?.value?.Name}}</div>

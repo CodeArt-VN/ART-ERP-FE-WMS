@@ -23,7 +23,7 @@
 			</ion-list-header>
 		</ion-list>
 		<ion-list>
-			@for (i of periodList; track i) {
+			@for (i of periodList; track i?.Id ?? $index) {
 			<ion-item [color]="i.Id == query.IDPeriod? 'primary': '' " button detail="true" lines="full" (click)="periodClick(i)">
 				<ion-icon aria-hidden="true" [color]="i.Status=='Locked'? 'success': 'warning'" [name]="i.Status=='Locked'? 'lock-closed': 'lock-open' " slot="start"></ion-icon>
 				<ion-label class="ion-text-wrap">

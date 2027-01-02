@@ -39,7 +39,7 @@
 					<input class="c-input" (change)="refresh()" id="CycleCountDate" type="date" [(ngModel)]="query.CountDate" />
 				</div>
 			</ion-item>
-			@for (i of items; track i) {
+			@for (i of items; track i?.Id ?? $index) {
 			<ion-item [color]="i.Id == selectedCycleCount? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadCycleCountNote(i)">
 				<ion-label class="ion-text-wrap">
 					<ion-text>
@@ -67,7 +67,7 @@
 	}
 
 	<div style="overflow: auto">
-		@for (s of sheets; track s) {
+		@for (s of sheets; track s?.Id ?? $index) {
 		<section class="sheet rpt">
 			<table>
 				<thead>
@@ -123,7 +123,7 @@
 										<tr>
 											<td>{{'Counters' | translate}}:</td>
 											<td colspan="2">
-												@for (c of s.Counters ; track c; let j = $index) {
+												@for (c of s.Counters ; track c?.Id ?? $index; let j = $index) {
 												<span class="bol">{{j == s.Counters.length-1? c.FullName : c.FullName+' - '}} </span>
 												}
 												<!-- <span class="bol">{{s.WarehouseAddress}} </span> -->
@@ -142,7 +142,7 @@
 												<td>{{'Current quantity' | translate}}</td>
 												}
 												<!-- <td class="num tien">Bù giá</td> -->
-												@for (a of s.Counters ; track a; let j = $index) {
+												@for (a of s.Counters ; track a?.Id ?? $index; let j = $index) {
 												<td>{{'Counter' | translate}} {{ j+1}}</td>
 												} @if (!s.Counters || s.Counters.length ==0) {
 												<td>{{'Counter' | translate}}</td>
@@ -150,7 +150,7 @@
 												<td class="num tien">{{'Remark' | translate}}</td>
 											</tr>
 											<ng-container>
-												@for (c of s.CycleCountDetails; track c; let idx = $index) {
+												@for (c of s.CycleCountDetails; track c?.Id ?? $index; let idx = $index) {
 												<tr>
 													<td class="cen">{{idx+1}}</td>
 													<td>
@@ -161,7 +161,7 @@
 													</td>
 													@if (s.IsShowSysQty) {
 													<td>{{c.CurrentQuantity? c.CurrentQuantity: ''}}</td>
-													} @for (a of s.Counters ; track a; let j = $index) {
+													} @for (a of s.Counters ; track a?.Id ?? $index; let j = $index) {
 													<td></td>
 													} @if (!s.Counters || s.Counters.length ==0) {
 													<td></td>
@@ -185,7 +185,7 @@
 													{{'Stocker' | translate}}
 													<div class="line2">{{'erp.app.pages.purchase.purchase-order-note.sign-full-name' | translate}}</div>
 												</td>
-												@for (c of s.Counters ; track c; let j = $index) {
+												@for (c of s.Counters ; track c?.Id ?? $index; let j = $index) {
 												<td>
 													{{'Counter' | translate}} {{ j+1}}
 													<div class="line2">{{'erp.app.pages.purchase.purchase-order-note.sign-full-name' | translate}}</div>

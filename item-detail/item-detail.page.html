@@ -68,7 +68,7 @@
 					<ion-label color="dark">{{'Information' | translate}}</ion-label>
 				</ion-list-header>
 				<ion-list>
-					@for (i of optionGroup; track i) { @if ((formGroup.get('IsInventoryItem').value && i.Code =='Inventory') || i.Code !='Inventory' ) {
+					@for (i of optionGroup; track i.Code ?? $index) { @if ((formGroup.get('IsInventoryItem').value && i.Code =='Inventory') || i.Code !='Inventory' ) {
 					<ion-item [color]="segmentView.Page == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
 						<ion-label class="ion-text-wrap">
 							<h3>{{i.Name}}</h3>
@@ -417,7 +417,7 @@
 													<div class="col3 cell"></div>
 													}
 												</header>
-												@for (i of formGroup.get('ItemUoMs')['controls']; track i; let j = $index) {
+												@for (i of formGroup.get('ItemUoMs')['controls']; track i.get('Id')?.value ?? $index; let j = $index) {
 												<div class="row" [ngClass]="{odd: j % 2 != 0 }">
 													<ng-container [formGroup]="i">
 														<div class="col-checkbox cell">
@@ -561,7 +561,7 @@
 												<ion-col size="12">
 													<div class="table-contain">
 														<section class="table" style="min-width: 700px">
-															@for (i of priceList; track i; let j = $index) {
+															@for (i of priceList; track i?.Id ?? $index; let j = $index) {
 															<header class="bold" style="padding: 0">
 																<div class="col-id cell">
 																	<a [routerLink]="['/price-list/'+i.Id]">{{i.Id}}</a>
@@ -577,7 +577,7 @@
 																<div class="col-id cell"></div>
 																}
 															</header>
-															@for (p of i.Prices; track p; let k = $index) {
+															@for (p of i.Prices; track p?.Id ?? $index; let k = $index) {
 															<div class="row" [ngClass]="{border_: k==0 }">
 																<div class="col-id cell"></div>
 																<div class="col-item cell"></div>
@@ -662,7 +662,7 @@
 										<div class="ion-padding">
 											<ion-grid fixed>
 												<ion-row>
-													@for (i of item.ItemUoMs; track i; let j = $index) {
+													@for (i of item.ItemUoMs; track i?.Id ?? $index; let j = $index) {
 													<ion-col size="12" size-sm="6" size-md="6" size-lg="4" size-xl="3">
 														<div class="image-box">
 															<img class="img" [src]="i.Image" (error)="img.src = 'assets/undraw_no_data_qbuo.svg'" #img />
@@ -680,7 +680,7 @@
 											<ion-grid fixed>
 												<form [formGroup]="formGroup">
 													<ng-container formArrayName="WMS_ItemInWarehouseConfig">
-														@for (config of formGroup.get('WMS_ItemInWarehouseConfig')['controls']; track config; let i = $index) {
+														@for (config of formGroup.get('WMS_ItemInWarehouseConfig')['controls']; track config.get('Id')?.value ?? $index; let i = $index) {
 														<ion-row class="hr-group">
 															<ng-container [formGroup]="config">
 																<ion-col size="12" size-md="12" size-lg="12" size-xl="4">
@@ -1056,7 +1056,7 @@
 													<div class="col-number cell">{{'Qty Target' | translate}}</div>
 													}
 												</header>
-												@for (i of Inventories; track i; let j = $index) {
+												@for (i of Inventories; track i?.Id ?? $index; let j = $index) {
 												<div class="row" [ngClass]="{odd: j % 2 != 0 }">
 													<div class="col-code cell">{{i.Warehouse}}</div>
 													<div class="col-code cell">{{i.StorerName}}</div>

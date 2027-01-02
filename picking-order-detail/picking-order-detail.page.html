@@ -130,7 +130,7 @@
 						}
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('PickingOrderDetails')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('PickingOrderDetails')['controls'] ; track c; let j = $index) {
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('PickingOrderDetails')['controls'] ; track c.get('Id')?.value ?? $index; let j = $index) {
 					<ng-container [formGroup]="c">
 						@if (c.get('Showing').value) {
 						<div class="row" [ngClass]="{odd: j % 2 != 0, bold:c.get('ShowDetail').value}">
@@ -138,7 +138,7 @@
 								<app-input-control [field]="{id:'IsChecked', type : 'checkbox', form : c, }" (inputChange)="changeSelection(c, $event)"></app-input-control>
 							</div>
 							<div class="col-id cell">
-								@for (w of c.get('Levels').value; track w; let k = $index) { @if (k>0) {
+								@for (w of c.get('Levels').value; track $index; let k = $index) { @if (k>0) {
 								<span [ngStyle]="{ 'padding-left': (10 * k) + 'px' }" class="spacing"></span>
 								} }
 								<ion-icon

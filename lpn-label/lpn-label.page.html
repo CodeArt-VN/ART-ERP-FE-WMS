@@ -209,7 +209,7 @@
 	}
 
 	<div style="overflow: auto">
-		@for (o of sheets; track o) {
+		@for (o of sheets; track o?.Id ?? $index) {
 		<div class="giao-nhan">
 			<section class="sheet padding-10mm rpt p1">
 				<table>
